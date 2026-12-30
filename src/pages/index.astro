@@ -1,0 +1,104 @@
+---
+import { Code } from '@astrojs/starlight/components';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import TreeVisualizer from '../components/TreeVisualizer.astro';
+
+const href = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${path}/`;
+const sections = [
+  ['Start Here & Core Concepts', [
+    ['What is Tremula?', 'getting-started/introduction'],
+    ['Quickstart', 'getting-started/quickstart'],
+    ['Build your first app', 'getting-started/first-app'],
+    ['The tree and data types', 'guides/data-model'],
+    ['Designing your tree', 'guides/designing-your-tree'],
+    ['Expiration and eviction', 'guides/expiration-and-eviction'],
+    ['Consistency and durability', 'guides/consistency-and-durability'],
+  ]],
+  ['Working with Data', [
+    ['Choosing a data type', 'guides/choosing-a-data-type'],
+    ['Paths and queries', 'guides/queries'],
+    ['Lists, sets, sorted sets and analytics', 'guides/specialized-structures'],
+    ['Streams and consumer groups', 'guides/streams'],
+    ['Batches and optimistic concurrency', 'guides/transactions-and-versioning'],
+    ['Distributed leases', 'guides/leases'],
+    ['Live subscriptions', 'guides/subscriptions'],
+    ['Secondary indexes', 'guides/indexes'],
+  ]],
+  ['Clients, Operations & Reference', [
+    ['Clients, shell and prepared paths', 'guides/clients'],
+    ['Server configuration and security', 'guides/configuration'],
+    ['Running a cluster', 'guides/clustering'],
+    ['Operations runbook', 'guides/operations'],
+    ['Command reference', 'reference/commands'],
+    ['Wire protocol specification', 'reference/protocol'],
+    ['Storage and cluster internals', 'internals/architecture'],
+  ]],
+] as const;
+---
+<StarlightPage frontmatter={{
+  title: 'Documentation', template: 'splash', prev: false, next: false,
+  description: 'Tremula is an in-memory distributed cache and key/value store. Read and update individual paths in a shared tree.',
+}}>
+  <div class="not-content manual">
+    <section class="opening">
+      <div>
+        <div class="name">Tremula</div>
+        <p>An in-memory distributed cache and key/value store. Update individual paths in one shared tree—with cascading expiry, rich structures, and object-store durability.</p>
+        <nav>
+          <a href={href('getting-started/quickstart')}>Quickstart <span aria-hidden="true">→</span></a>
+          <a href={href('getting-started/introduction')}>What is Tremula?</a>
+          <a href={href('reference/commands')}>Command Reference</a>
+        </nav>
+      </div>
+      <TreeVisualizer />
+    </section>
+    <section class="example">
+      <div>
+        <h2>Updating a path</h2>
+        <p>Increment a counter without reading or rewriting the rest of the session. When the session expires, its children expire with it.</p>
+      </div>
+      <div class="shell-example" role="group" aria-label="Tremula shell example">
+        <Code lang="shellsession" frame="none" wrap code={`> set sessions.s1 {"name":"Ada","views":0}
+true
+> incr sessions.s1.views
+1
+> get sessions.s1.name
+"Ada"`} />
+      </div>
+    </section>
+    <nav class="directory" aria-label="Documentation">
+      {sections.map(([title, links]) => <div>
+        <h2>{title}</h2>
+        {links.map(([label, path]) => <a href={href(path)}>{label}</a>)}
+      </div>)}
+    </nav>
+  </div>
+</StarlightPage>
+
+<style>
+  :global(main:has(.manual) .content-panel:first-child) { position: absolute; inset-inline: 0; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :global(main:has(.manual) .content-panel) { border: 0; padding-block: 0; }
+  .manual { color: var(--sl-color-gray-2); padding-inline: 2%; }
+  .opening, .example, .directory { display: grid; align-items: center; gap: 3rem; }
+  .opening { grid-template-columns: 1.6fr 1fr; padding-block: 3rem; }
+  .opening :global(svg) { width: 100%; color: var(--sl-color-accent-high); }
+  .name, h2 { color: var(--sl-color-white); font: 500 1rem/1.1 var(--display); letter-spacing: -.04em; }
+  .name { font-size: clamp(4rem, 8vw, 6.8rem); }
+  h2 { font-size: 1.85rem; letter-spacing: -.025em; }
+  p { margin-block-start: 1rem; line-height: 1.65; text-wrap: pretty; }
+  .opening p { font-size: clamp(1.1rem, 2vw, 1.35rem); max-width: 28em; }
+  .opening nav { display: flex; flex-wrap: wrap; gap: .65rem 1.6rem; margin-top: 1.8rem; font-weight: 560; }
+  a { color: var(--sl-color-accent-high); text-decoration: underline; text-underline-offset: .27em; text-decoration-color: var(--sl-color-gray-4); }
+  a:hover { text-decoration-color: currentColor; }
+  .example, .directory { border-top: 1px solid var(--sl-color-hairline); padding-block: 2.5rem; }
+  .example { grid-template-columns: 2fr 3fr; }
+  .directory { grid-template-columns: 1fr 1fr 1fr; align-items: start; }
+  .directory a { display: block; width: fit-content; margin-top: .7rem; font-size: .95rem; }
+  @media (max-width: 48rem) {
+    .opening, .example, .directory { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block: 2rem; }
+    .opening { position: relative; }
+    .opening :global(svg) { position: absolute; top: 1rem; right: 0; width: min(21vw, 6rem); }
+    .opening nav { font-size: .9rem; column-gap: 1rem; }
+  }
+  @media (max-width: 23rem) { .opening :global(svg) { display: none; } }
+</style>
