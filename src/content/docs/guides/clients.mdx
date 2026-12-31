@@ -11,17 +11,17 @@ This guide covers connecting to Tremula using the official client SDKs (`Client`
 
 All official clients share full protocol parity: 8-byte binary framing, restricted CBOR (including Tag 258 sets and Tag 0 timestamps), multiplexed `Client` (TCP, TLS, Unix sockets, pipelines, prepared path handles `"PH"`, live push subscriptions), and topology-aware `ClusterClient` (FNV-1a slot routing, 1,500 ms read-your-writes stickiness, and per-slot `write_id` failover retries).
 
-| Language | Repository | Runtime / Target | Key Features |
+| Language | Repository | Runtime / Target | Key Features & Object Mapping |
 |---|---|---|---|
-| **Crystal** | [tremula-dev/tremula-crystal](https://github.com/tremula-dev/tremula-crystal) | Crystal >= 1.22 | Reference SDK + shared protocol/routing core |
-| **Ruby** | [tremula-dev/tremula-ruby](https://github.com/tremula-dev/tremula-ruby) | Ruby >= 3.2 | Zero runtime gem dependencies; thread-safe multiplexed `Client` & `ClusterClient` |
-| **Node.js (TypeScript)** | [tremula-dev/tremula-node](https://github.com/tremula-dev/tremula-node) | Node >= 20 (ESM) | Strict TypeScript, zero runtime deps, `AsyncIterable` subscriptions |
-| **Rust** | [tremula-dev/tremula-rust](https://github.com/tremula-dev/tremula-rust) | Rust 2021 (`tokio`) | Async multiplexed `Client` & `ClusterClient`, `rustls` TLS, typed `Value` |
-| **Python** | [tremula-dev/tremula-python](https://github.com/tremula-dev/tremula-python) | Python >= 3.10 | Zero runtime deps, typed (`py.typed`), context-manager `Client` & `ClusterClient` |
-| **Swift** | [tremula-dev/tremula-swift](https://github.com/tremula-dev/tremula-swift) | Swift 6 (macOS / Linux) | Strict Swift 6 concurrency, zero external deps, `AsyncSequence` subscriptions |
-| **Java** | [tremula-dev/tremula-java](https://github.com/tremula-dev/tremula-java) | Java 17+ (Maven) | Zero runtime deps, `AutoCloseable`, TCP/TLS+SNI/Unix domain sockets |
-| **.NET (C#)** | [tremula-dev/tremula-dotnet](https://github.com/tremula-dev/tremula-dotnet) | .NET 8 / 10 | Zero runtime NuGet deps, `IAsyncDisposable`, `IAsyncEnumerable` subscriptions |
-| **PHP** | [tremula-dev/tremula-php](https://github.com/tremula-dev/tremula-php) | PHP >= 8.2 (Composer) | Zero runtime deps, PSR-4, exact 64-bit FNV-1a routing, full frame demuxing |
+| **Crystal** | [tremula-dev/tremula-crystal](https://github.com/tremula-dev/tremula-crystal) | Crystal >= 1.22 | Reference SDK, full `Client`/`ClusterClient` parity, `Crystable::Codable` object mapping |
+| **Ruby** | [tremula-dev/tremula-ruby](https://github.com/tremula-dev/tremula-ruby) | Ruby >= 3.2 | Zero runtime deps; `Tremula::Model`, `Data.define`, and `Struct` object mapping |
+| **Node.js (TypeScript)** | [tremula-dev/tremula-node](https://github.com/tremula-dev/tremula-node) | Node >= 20 (ESM) | Strict TypeScript, zero runtime deps, `defineModel` + Standard Schema / Zod adapters |
+| **Rust** | [tremula-dev/tremula-rust](https://github.com/tremula-dev/tremula-rust) | Rust 2021 (`tokio`) | Async `Client` & `ClusterClient`, `rustls` TLS, first-class `serde` (`Serialize`/`Deserialize`) |
+| **Python** | [tremula-dev/tremula-python](https://github.com/tremula-dev/tremula-python) | Python >= 3.10 | Zero runtime deps, typed (`py.typed`), `dataclasses` / `TypedDict` / `Enum` + Pydantic v2 |
+| **Swift** | [tremula-dev/tremula-swift](https://github.com/tremula-dev/tremula-swift) | Swift 6 (macOS / Linux) | Strict Swift 6 concurrency, zero external deps, native `Codable` (`TremulaEncoder`/`TremulaDecoder`) |
+| **Java** | [tremula-dev/tremula-java](https://github.com/tremula-dev/tremula-java) | Java 17+ (Maven) | Zero runtime deps, `AutoCloseable`, Java `record` / POJO `TremulaMapper` + `@TremulaField` |
+| **.NET (C#)** | [tremula-dev/tremula-dotnet](https://github.com/tremula-dev/tremula-dotnet) | .NET 8 / 10 | Zero runtime NuGet deps, `IAsyncDisposable`, `TremulaMapper` honoring `[JsonPropertyName]`/`[JsonIgnore]` |
+| **PHP** | [tremula-dev/tremula-php](https://github.com/tremula-dev/tremula-php) | PHP >= 8.2 (Composer) | Zero runtime deps, PSR-4, PHP 8 `readonly` DTO `TremulaMapper` + `#[TremulaField]`/`#[TremulaArray]` |
 
 Building a client for another language? See the [Wire Protocol Specification](../../reference/protocol/) for complete framing, restricted CBOR rules, operation tables, and hex test vectors.
 
@@ -611,6 +611,255 @@ Give `ClusterClient` one or more seed addresses—it discovers the remaining nod
     } finally {
         $cluster->close();
     }
+    ```
+  </TabItem>
+</Tabs>
+
+## Object Mapping (Typed Models)
+
+Every official client includes native object mapping on both `Client` and `ClusterClient`. Store a strongly typed model at a root path, mutate individual nested fields surgically (for example `incr("sessions.s1.views")`), and hydrate the updated model back with full type safety:
+
+<Tabs syncKey="lang">
+  <TabItem label="Crystal">
+    ```crystal title="object_mapping.cr"
+    require "tremula"
+
+    struct CartItem
+      include Crystable::Codable
+      property sku : String
+      property qty : Int64
+      def initialize(@sku, @qty); end
+    end
+
+    struct Session
+      include Crystable::Codable
+      @[Crystable::Field(name: "user_name")]
+      property name : String
+      property views : Int64
+      property cart : Array(CartItem)
+      def initialize(@name, @views = 0_i64, @cart = [] of CartItem); end
+    end
+
+    client.set("sessions.s1", Session.new("Ada", 0_i64, [CartItem.new("pen-9", 3_i64)]), idle_ttl_ms: 1_800_000_i64)
+    client.incr("sessions.s1.views")
+
+    session = client.get("sessions.s1", as: Session)
+    puts "#{session.try(&.name)}: #{session.try(&.views)} views" # => Ada: 1 views
+    ```
+  </TabItem>
+  <TabItem label="Ruby">
+    ```ruby title="object_mapping.rb"
+    require "tremula"
+
+    class CartItem
+      include Tremula::Model
+      attribute :sku, String
+      attribute :qty, Integer, default: 1
+    end
+
+    class Session
+      include Tremula::Model
+      attribute :name, String, as: "user_name"
+      attribute :views, Integer, default: 0
+      attribute :cart, Array, of: CartItem, default: -> { [] }
+    end
+
+    client.set("sessions.s1", Session.new(name: "Ada", cart: [CartItem.new(sku: "pen-9", qty: 3)]), idle_ttl_ms: 1_800_000)
+    client.incr("sessions.s1.views")
+
+    session = client.get("sessions.s1", as: Session)
+    puts "#{session.name}: #{session.views} views" # => Ada: 1 views
+    ```
+  </TabItem>
+  <TabItem label="TypeScript">
+    ```ts title="object_mapping.ts"
+    import { defineModel, t } from "@tremula/client";
+
+    const CartItem = defineModel({
+      sku: t.string(),
+      qty: t.int(),
+    });
+
+    const Session = defineModel({
+      name: t.field("user_name", t.string()),
+      views: t.default(t.int(), 0),
+      cart: t.array(CartItem),
+    });
+
+    await client.setAs("sessions.s1", { name: "Ada", views: 0, cart: [{ sku: "pen-9", qty: 3 }] }, Session, {
+      idleTtlMs: 1_800_000,
+    });
+    await client.incr("sessions.s1.views");
+
+    const session = await client.getAs("sessions.s1", Session);
+    console.log(`${session?.name}: ${session?.views} views`); // Ada: 1 views
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust title="object_mapping.rs"
+    use serde::{Deserialize, Serialize};
+    use tremula::SetOptions;
+
+    #[derive(Debug, Serialize, Deserialize)]
+    struct CartItem {
+        sku: String,
+        qty: i64,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    struct Session {
+        #[serde(rename = "user_name")]
+        name: String,
+        #[serde(default)]
+        views: i64,
+        cart: Vec<CartItem>,
+    }
+
+    let initial = Session {
+        name: "Ada".into(),
+        views: 0,
+        cart: vec![CartItem { sku: "pen-9".into(), qty: 3 }],
+    };
+    client
+        .set_typed("sessions.s1", &initial, SetOptions::new().idle_ttl_ms(1_800_000))
+        .await?;
+    client.incr("sessions.s1.views", 1).await?;
+
+    let session: Option<Session> = client.get_as("sessions.s1").await?;
+    if let Some(s) = session {
+        println!("{}: {} views", s.name, s.views); // Ada: 1 views
+    }
+    ```
+  </TabItem>
+  <TabItem label="Python">
+    ```python title="object_mapping.py"
+    from dataclasses import dataclass, field
+    from tremula import tremula_field
+
+    @dataclass
+    class CartItem:
+        sku: str
+        qty: int = 1
+
+    @dataclass
+    class Session:
+        name: str = tremula_field(name="user_name")
+        views: int = 0
+        cart: list[CartItem] = field(default_factory=list)
+
+    client.set("sessions.s1", Session(name="Ada", cart=[CartItem("pen-9", 3)]), idle_ttl_ms=1_800_000)
+    client.incr("sessions.s1.views")
+
+    session = client.get_as("sessions.s1", Session)
+    print(f"{session.name}: {session.views} views")  # Ada: 1 views
+    ```
+  </TabItem>
+  <TabItem label="Swift">
+    ```swift title="object_mapping.swift"
+    import Tremula
+
+    struct CartItem: Codable, Sendable {
+        let sku: String
+        let qty: Int
+    }
+
+    struct Session: Codable, Sendable {
+        let name: String
+        var views: Int
+        let cart: [CartItem]
+
+        enum CodingKeys: String, CodingKey {
+            case name = "user_name"
+            case views, cart
+        }
+    }
+
+    let initial = Session(name: "Ada", views: 0, cart: [CartItem(sku: "pen-9", qty: 3)])
+    try await client.set("sessions.s1", encodable: initial, idleTtlMs: 1_800_000)
+    try await client.incr("sessions.s1.views")
+
+    if let session = try await client.get("sessions.s1", as: Session.self) {
+        print("\(session.name): \(session.views) views") // Ada: 1 views
+    }
+    ```
+  </TabItem>
+  <TabItem label="Java">
+    ```java title="ObjectMapping.java"
+    import dev.tremula.SetOptions;
+    import dev.tremula.TremulaField;
+
+    import java.util.List;
+
+    record CartItem(String sku, int qty) {}
+
+    record Session(
+            @TremulaField("user_name") String name,
+            long views,
+            List<CartItem> cart
+    ) {}
+
+    Session initial = new Session("Ada", 0L, List.of(new CartItem("pen-9", 3)));
+    client.setObject("sessions.s1", initial, SetOptions.builder().idleTtlMs(1_800_000L).build());
+    client.incr("sessions.s1.views");
+
+    Session session = client.get("sessions.s1", Session.class);
+    System.out.println(session.name() + ": " + session.views() + " views"); // Ada: 1 views
+    ```
+  </TabItem>
+  <TabItem label="C#">
+    ```csharp title="ObjectMapping.cs"
+    using System.Text.Json.Serialization;
+    using Tremula;
+
+    record CartItem(string Sku, int Qty);
+
+    record Session(
+        [property: JsonPropertyName("user_name")] string Name,
+        long Views,
+        List<CartItem> Cart);
+
+    var initial = new Session("Ada", 0, [new CartItem("pen-9", 3)]);
+    await client.SetObjectAsync("sessions.s1", initial, idleTtlMs: 1_800_000L);
+    await client.IncrAsync("sessions.s1.views");
+
+    var session = await client.GetAsync<Session>("sessions.s1");
+    Console.WriteLine($"{session?.Name}: {session?.Views} views"); // Ada: 1 views
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php title="object_mapping.php"
+    <?php
+
+    declare(strict_types=1);
+
+    use Tremula\Attribute\TremulaArray;
+    use Tremula\Attribute\TremulaField;
+
+    final readonly class CartItem
+    {
+        public function __construct(
+            public string $sku,
+            public int $qty = 1,
+        ) {}
+    }
+
+    final readonly class Session
+    {
+        public function __construct(
+            #[TremulaField(name: 'user_name')]
+            public string $name,
+            public int $views = 0,
+            #[TremulaArray(CartItem::class)]
+            public array $cart = [],
+        ) {}
+    }
+
+    $initial = new Session(name: 'Ada', cart: [new CartItem('pen-9', 3)]);
+    $client->setObject('sessions.s1', $initial, idleTtlMs: 1_800_000);
+    $client->incr('sessions.s1.views');
+
+    $session = $client->getAs('sessions.s1', Session::class);
+    echo "{$session->name}: {$session->views} views\n"; // Ada: 1 views
     ```
   </TabItem>
 </Tabs>
