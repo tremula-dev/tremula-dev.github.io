@@ -46,7 +46,7 @@ Connect to your local node:
 
 Store a nested session, increment a counter in place, query the cart with a filter, and watch cascading idle expiry in action:
 
-```text
+```tremula-shell
 tremula> set sessions.s1 '{"user":{"name":"Ada","role":"admin"},"views":0,"cart":[{"sku":"book-1","qty":1},{"sku":"pen-9","qty":3}]}'
 true
 tremula> incr sessions.s1.views
@@ -69,7 +69,7 @@ Notice what just happened:
 - `get sessions.s1.cart[?(@.qty > 1)].sku` filtered the cart list on the server and returned only matching SKUs.
 - `expire sessions.s1 5000 idle` attached a 5-second sliding idle TTL to `sessions.s1`. Checking `pttl sessions.s1.views` returned the **effective** remaining lifetime inherited from its parent. Wait 5 seconds without touching `sessions.s1` and every path beneath it disappears together:
 
-```text
+```tremula-shell
 tremula> get sessions.s1.views
 null
 tremula> exit

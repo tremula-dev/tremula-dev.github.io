@@ -75,6 +75,15 @@
 .shell-example { min-width: 0; }
 .pagination-links a { border-radius: 0; box-shadow: none; }
 
+/* Make multi-language SDK tabs compact and scannable across all 9 languages. */
+starlight-tabs .tablist-wrapper { overflow-x: auto; }
+starlight-tabs [role='tablist'] { gap: 0.15rem; flex-wrap: nowrap; }
+starlight-tabs [role='tab'] {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
 /* Keep the command index compact while preserving the single-column reading order. */
 @media (min-width: 45rem) {
   .sl-markdown-content > p:first-child + ul:has(a[href="#common-rules-and-options"]) {

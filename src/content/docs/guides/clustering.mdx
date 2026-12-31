@@ -3,6 +3,8 @@ title: Running a Cluster
 description: Start with a single node or a multi-node cluster backed by a shared object store, scale across odd or even node counts without downtime, and understand slots, replication, and failover.
 ---
 
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
 Tremula clusters form **automatically**—there is no static seed list, ZooKeeper, or etcd to manage. Any nodes pointed at the same `--store` URI (`file://`, `s3://`, `gs://`, or `az://`) discover each other through the shared object store, coordinate slot ownership, replicate data in memory, and persist snapshots and logs.
 
 ## Starting Small & Scaling Up
@@ -71,25 +73,215 @@ curl http://127.0.0.1:9092/readyz
 
 ### 3. Verify Routing & Durability with `ClusterClient`
 
-Run a quick Crystal program using `Tremula::ClusterClient`, which learns the slot map from any seed node, routes writes directly to slot primaries, and retries idempotently across failovers:
+Run a quick program using `ClusterClient`, which learns the slot map from any seed node, routes writes directly to slot primaries, and retries idempotently across failovers:
 
-```crystal title="verify_cluster.cr"
-require "tremula"
+<Tabs syncKey="lang">
+  <TabItem label="Crystal">
+    ```crystal title="verify_cluster.cr"
+    require "tremula"
 
-cluster = Tremula::ClusterClient.new(
-  seeds: [{"127.0.0.1", 7420}, {"127.0.0.1", 7421}, {"127.0.0.1", 7422}],
-  write_timeout: 15.seconds,
-)
+    cluster = Tremula::ClusterClient.new(
+      seeds: [{"127.0.0.1", 7420}, {"127.0.0.1", 7421}, {"127.0.0.1", 7422}],
+      write_timeout: 15.seconds,
+    )
 
-begin
-  cluster.set("sessions.s1", {"user" => "Ada", "views" => 0_i64}, consistency: "durable")
-  cluster.incr("sessions.s1.views", consistency: "replicated")
-  puts "Views: #{cluster.get("sessions.s1.views")}" # => 1
-  puts "Active nodes: #{cluster.nodes.map(&.name).sort}"
-ensure
-  cluster.close
-end
-```
+    begin
+      cluster.set("sessions.s1", {"user" => "Ada", "views" => 0_i64}, consistency: "durable")
+      cluster.incr("sessions.s1.views", consistency: "replicated")
+      puts "Views: #{cluster.get("sessions.s1.views")}" # => 1
+      puts "Active nodes: #{cluster.nodes.map(&.name).sort}"
+    ensure
+      cluster.close
+    end
+    ```
+  </TabItem>
+  <TabItem label="Ruby">
+    ```ruby title="verify_cluster.rb"
+    require "tremula"
+
+    Tremula::ClusterClient.open(
+      seeds: [["127.0.0.1", 7420], ["127.0.0.1", 7421], ["127.0.0.1", 7422]],
+      write_timeout: 15.0
+    ) do |cluster|
+      cluster.set("sessions.s1", { "user" => "Ada", "views" => 0 }, consistency: "durable")
+      cluster.incr("sessions.s1.views", consistency: "replicated")
+      puts "Views: #{cluster.get("sessions.s1.views")}" # => 1
+      puts "Active nodes: #{cluster.nodes.map(&:name).sort}"
+    end
+    ```
+  </TabItem>
+  <TabItem label="TypeScript">
+    ```ts title="verify_cluster.ts"
+    import { ClusterClient } from "@tremula/client";
+
+    const cluster = await ClusterClient.connect({
+      seeds: [
+        ["127.0.0.1", 7420],
+        ["127.0.0.1", 7421],
+        ["127.0.0.1", 7422],
+      ],
+      writeTimeoutMs: 15_000,
+    });
+
+    try {
+      await cluster.set("sessions.s1", { user: "Ada", views: 0 }, { consistency: "durable" });
+      await cluster.incr("sessions.s1.views", 1, { consistency: "replicated" });
+      console.log("Views:", await cluster.get("sessions.s1.views")); // 1
+      console.log("Active nodes:", cluster.nodes.map((n) => n.name).sort());
+    } finally {
+      await cluster.close();
+    }
+    ```
+  </TabItem>
+  <TabItem label="Rust">
+    ```rust title="verify_cluster.rs"
+    use std::time::Duration;
+    use tremula::{tremula_map, ClusterClient, ClusterConfig, SetOptions};
+
+    #[tokio::main]
+    async fn main() -> tremula::Result<()> {
+        let config = ClusterConfig::new(vec![
+            ("127.0.0.1".into(), 7420),
+            ("127.0.0.1".into(), 7421),
+            ("127.0.0.1".into(), 7422),
+        ])
+        .with_write_timeout(Duration::from_secs(15));
+
+        let cluster = ClusterClient::connect_with_config(config).await?;
+
+        cluster
+            .set_with_options(
+                "sessions.s1",
+                tremula_map! { "user" => "Ada", "views" => 0_i64 },
+                SetOptions::new().consistency("durable"),
+            )
+            .await?;
+        cluster
+            .incr_with_consistency("sessions.s1.views", 1, Some("replicated"))
+            .await?;
+        println!("Views: {}", cluster.get("sessions.s1.views").await?); // 1
+
+        let mut names: Vec<String> = cluster.nodes().into_iter().map(|n| n.name).collect();
+        names.sort();
+        println!("Active nodes: {names:?}");
+
+        cluster.close().await;
+        Ok(())
+    }
+    ```
+  </TabItem>
+  <TabItem label="Python">
+    ```python title="verify_cluster.py"
+    from tremula import ClusterClient
+
+    with ClusterClient(
+        seeds=[("127.0.0.1", 7420), ("127.0.0.1", 7421), ("127.0.0.1", 7422)],
+        write_timeout=15.0,
+    ) as cluster:
+        cluster.set("sessions.s1", {"user": "Ada", "views": 0}, consistency="durable")
+        cluster.incr("sessions.s1.views", consistency="replicated")
+        print("Views:", cluster.get("sessions.s1.views"))  # 1
+        print("Active nodes:", sorted(n.name for n in cluster.nodes))
+    ```
+  </TabItem>
+  <TabItem label="Swift">
+    ```swift title="verify_cluster.swift"
+    import Tremula
+
+    let cluster = try await TremulaClusterClient.connect(
+        seeds: [("127.0.0.1", 7420), ("127.0.0.1", 7421), ("127.0.0.1", 7422)],
+        writeTimeout: .seconds(15)
+    )
+    defer { cluster.closeSync() }
+
+    try await cluster.set("sessions.s1", value: ["user": "Ada", "views": 0], consistency: "durable")
+    try await cluster.incr("sessions.s1.views", consistency: "replicated")
+    print("Views: \(try await cluster.get("sessions.s1.views"))") // 1
+    print("Active nodes: \(cluster.nodes.map(\.name).sorted())")
+    ```
+  </TabItem>
+  <TabItem label="Java">
+    ```java title="VerifyCluster.java"
+    import dev.tremula.SetOptions;
+    import dev.tremula.TremulaClusterClient;
+
+    import java.time.Duration;
+    import java.util.List;
+    import java.util.Map;
+
+    try (TremulaClusterClient cluster = TremulaClusterClient.builder()
+            .addSeed("127.0.0.1", 7420)
+            .addSeed("127.0.0.1", 7421)
+            .addSeed("127.0.0.1", 7422)
+            .writeTimeout(Duration.ofSeconds(15))
+            .build()) {
+
+        cluster.set(
+                "sessions.s1",
+                Map.of("user", "Ada", "views", 0L),
+                SetOptions.builder().consistency("durable").build()
+        );
+        cluster.incr("sessions.s1.views", 1L, "replicated");
+        System.out.println("Views: " + cluster.get("sessions.s1.views")); // 1
+
+        List<String> names = cluster.getNodes().stream()
+                .map(TremulaClusterClient.NodeInfo::name)
+                .sorted()
+                .toList();
+        System.out.println("Active nodes: " + names);
+    }
+    ```
+  </TabItem>
+  <TabItem label="C#">
+    ```csharp title="VerifyCluster.cs"
+    using Tremula;
+
+    await using var cluster = await TremulaClusterClient.ConnectAsync(
+        seeds: [("127.0.0.1", 7420), ("127.0.0.1", 7421), ("127.0.0.1", 7422)],
+        writeTimeout: TimeSpan.FromSeconds(15));
+
+    await cluster.SetAsync(
+        "sessions.s1",
+        new Dictionary<string, object?> { ["user"] = "Ada", ["views"] = 0L },
+        consistency: "durable");
+    await cluster.IncrAsync("sessions.s1.views", consistency: "replicated");
+    Console.WriteLine($"Views: {await cluster.GetAsync("sessions.s1.views")}"); // 1
+
+    var names = cluster.Nodes.Select(n => n.Name).Order().ToList();
+    Console.WriteLine($"Active nodes: [{string.Join(", ", names)}]");
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php title="verify_cluster.php"
+    <?php
+
+    declare(strict_types=1);
+
+    use Tremula\ClusterClient;
+
+    $cluster = new ClusterClient(
+        seeds: [
+            ['127.0.0.1', 7420],
+            ['127.0.0.1', 7421],
+            ['127.0.0.1', 7422],
+        ],
+        writeTimeout: 15.0,
+    );
+
+    try {
+        $cluster->set('sessions.s1', ['user' => 'Ada', 'views' => 0], consistency: 'durable');
+        $cluster->incr('sessions.s1.views', consistency: 'replicated');
+        echo 'Views: ' . $cluster->get('sessions.s1.views') . "\n"; // 1
+
+        $names = array_column($cluster->getNodes(), 'name');
+        sort($names);
+        echo 'Active nodes: ' . json_encode($names) . "\n";
+    } finally {
+        $cluster->close();
+    }
+    ```
+  </TabItem>
+</Tabs>
 
 ### 4. Test Live Failover (Optional)
 
@@ -112,8 +304,8 @@ Every cluster partitions the tree into **slots** (256 by default; see [Designing
 
 Every node in the cluster knows the full slot map (published in numbered immutable manifests in the object store):
 
-- A plain `Tremula::Client` (or `tremula shell`) connected to *any* node works seamlessly—non-owning nodes transparently forward single-slot commands to the primary, scatter cross-slot reads/deletes, and relay live subscriptions.
-- `Tremula::ClusterClient` eliminates that extra network hop by caching the topology locally, sending writes straight to slot primaries, balancing `"eventual"` reads across in-sync copies, and attaching `write_id`s for safe failover retries.
+- A plain `Client` (or `tremula shell`) connected to *any* node works seamlessly—non-owning nodes transparently forward single-slot commands to the primary, scatter cross-slot reads/deletes, and relay live subscriptions.
+- `ClusterClient` eliminates that extra network hop by caching the topology locally, sending writes straight to slot primaries, balancing `"eventual"` reads across in-sync copies, and attaching `write_id`s for safe failover retries.
 
 ### Write Lifecycle
 

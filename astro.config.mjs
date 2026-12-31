@@ -23,7 +23,8 @@ export default defineConfig({
         './src/styles/custom.css',
       ],
       expressiveCode: {
-        themes: ['vitesse-dark', 'vitesse-light'],
+        themes: ['everforest-dark', 'everforest-light'],
+        minSyntaxHighlightingColorContrast: 7,
       },
       social: [
         {

@@ -58,11 +58,11 @@ const sections = [
         <p>Increment a counter without reading or rewriting the rest of the session. When the session expires, its children expire with it.</p>
       </div>
       <div class="shell-example" role="group" aria-label="Tremula shell example">
-        <Code lang="shellsession" frame="none" wrap code={`> set sessions.s1 {"name":"Ada","views":0}
+        <Code lang="tremula-shell" frame="none" wrap code={`tremula> set sessions.s1 {"name":"Ada","views":0}
 true
-> incr sessions.s1.views
+tremula> incr sessions.s1.views
 1
-> get sessions.s1.name
+tremula> get sessions.s1.name
 "Ada"`} />
       </div>
     </section>
