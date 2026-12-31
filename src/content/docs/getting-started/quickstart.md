@@ -32,6 +32,10 @@ Start a standalone in-memory server on the default port `7420`:
 
 Leave this terminal running and open a second terminal for the shell.
 
+:::tip[Planning to add more nodes later?]
+Running without `--store` keeps everything in memory in one process and cannot live-expand into a cluster later. To start with a single node that can scale seamlessly to 2, 3, or more nodes with zero downtime, pass `--store=...` from the start—see [Starting Small & Scaling Up](../../guides/clustering/#starting-small--scaling-up).
+:::
+
 ## 3. Explore with `tremula shell`
 
 Connect to your local node:
@@ -85,4 +89,4 @@ Switch back to the first terminal and press `Ctrl+C` to stop the standalone serv
 
 - Write a complete application using the Crystal client SDK in [Build Your First App](../first-app/).
 - Learn how the tree and its types work in [The Tree & Data Types](../../guides/data-model/).
-- Ready for high availability and persistence? Follow [Running a Cluster](../../guides/clustering/) to launch a 3-node cluster backed by an object store.
+- Ready for persistence or scaling out? Follow [Running a Cluster](../../guides/clustering/) to run a 1-node or multi-node cluster backed by an object store.

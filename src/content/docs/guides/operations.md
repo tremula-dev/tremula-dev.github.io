@@ -46,7 +46,7 @@ The object store **must** support atomic create-if-absent (`If-None-Match: *`). 
 
 ### Helm Chart Defaults
 
-- Three nodes with `replication_factor = 2`, spread across distinct hosts where possible.
+- Three nodes with `replication_factor = 2`, spread across distinct hosts where possible (for lower-scale deployments, you can also start with 1 or 2 nodes and scale up later—see [Node Counts & Scaling Up](../clustering/#failover-node-counts--split-brain-protection)).
 - **No CPU limit:** Linux CFS quota throttling pauses processes for tens of milliseconds, which peers can mistake for failures. Set CPU *requests* instead of CPU *limits*.
 - Graceful slot draining (`drain_on_shutdown: true`) on pod termination paired with a `PodDisruptionBudget` allowing at most one pod unavailable at a time.
 - Pod IP advertisement (avoiding stale DNS caches across pod restarts).

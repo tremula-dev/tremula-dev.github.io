@@ -1,9 +1,37 @@
 ---
 title: Running a Cluster
-description: Launch a 3-node local cluster backed by a shared object store, verify topology and ClusterClient routing, and understand slots, primaries, replicas, and failover.
+description: Start with a single node or a multi-node cluster backed by a shared object store, scale across odd or even node counts without downtime, and understand slots, replication, and failover.
 ---
 
 Tremula clusters form **automatically**—there is no static seed list, ZooKeeper, or etcd to manage. Any nodes pointed at the same `--store` URI (`file://`, `s3://`, `gs://`, or `az://`) discover each other through the shared object store, coordinate slot ownership, replicate data in memory, and persist snapshots and logs.
+
+## Starting Small & Scaling Up
+
+You do not need to deploy three nodes on day one. Choose the single-node mode that fits whether you plan to add nodes later:
+
+### Option A: Single-Node Cluster (`--store=...`) — Recommended if You Plan to Scale Out
+
+Point a single node at an object store (for example `s3://`, `gs://`, `az://`, or a shared `file://` directory):
+
+```bash
+./bin/tremula \
+  --store=s3://my-bucket/tremula \
+  --advertise-host=10.0.1.10 \
+  --advertise-port=7420 \
+  --write-consistency=eventual # optional: memory-speed writes with async flush
+```
+
+- **Works cleanly with 1 node:** The cluster initializes the manifest and assigns all slots to the lone node (`min(replication_factor, available_nodes)`). Even with the default `--replication-factor=2`, writes never stall waiting for nonexistent replicas: `"eventual"` writes return from memory immediately, while `"replicated"` and `"durable"` writes confirm once flushed to the object store.
+- **Zero-downtime scale-out:** Whenever you need more capacity or high availability, start node 2 (and later node 3, 4, …) pointed at the same `--store` URI. New nodes join automatically, take over a balanced share of primary slots, and replicate in-memory copies up to `replication_factor` without restarting node 1.
+- **Moving from `file://` to S3/GCS/Azure later:** If you start with a local `file://` directory on one host and later expand across machines, migrate the dataset into a cloud bucket with `tremula backup` and `tremula restore` (see [Backups & Restores](../operations/#backups--restores)).
+
+### Option B: Pure Standalone (No `--store`)
+
+Starting `tremula` without `--store` runs a single purely in-memory process with no object store, journal, or cluster background tasks.
+
+:::caution[Standalone nodes cannot live-join a cluster]
+Because cluster membership, leases, and split-brain fencing are anchored on the shared object store, you cannot attach additional nodes to a running standalone process. Switching from standalone to a cluster requires restarting with `--store=...` (starting empty or repopulating from your application). If you expect to scale out later, start with a single node using `--store`.
+:::
 
 ## Hands-On: 3-Node Local Cluster
 
@@ -93,13 +121,18 @@ Every node in the cluster knows the full slot map (published in numbered immutab
 2. **Replicate in memory:** The primary streams coalesced write batches to in-sync replicas (and any learners/backups). Once all in-sync replicas confirm, `consistency: "replicated"` writes reply.
 3. **Persist to object store:** Batched log segments upload continuously (`--flush-interval`, default 20 ms) or immediately for `consistency: "durable"` writes. Every `--checkpoint-interval` (default 5 minutes), changed slots write full CRC-32 checksummed snapshots so older log segments can be reclaimed.
 
-### Failover & Split-Brain Protection
+### Failover, Node Counts & Split-Brain Protection
 
-With 3 or more nodes, cluster leadership uses **majority permits**:
+**Uneven (odd) node counts are not required.** You can scale cleanly through `1 → 2 → 3 → 4 → …` nodes without risking split-brain or deadlocking on an even-sized network split, because Tremula combines peer-majority voting with atomic object-store arbitration:
 
-- Peers continuously renew short-lived permits to every primary. A primary can only serve writes or `"primary"` reads while holding permits from a majority of voters.
-- If a node crashes or becomes unreachable to a majority, voters stop renewing its permits, wait for existing permits to expire, and publish the next numbered manifest (using atomic create-if-absent in the object store) promoting an in-sync replica—ensuring two primaries never overlap for the same slot.
-- If a partitioned node later rejoins with unpersisted writes, Tremula merges commutative operations cleanly via **salvage** (and never resurrects expired leases).
+| Node Count | Safe & HA? | How Failover & Split-Brain Protection Work |
+|---|---|---|
+| **1 node** (`--store`) | Durable via store (no in-memory replica) | Owns all slots. On restart, reloads snapshots and log segments from the object store and local journal. |
+| **2 nodes** | Yes (`replication_factor = 2` fully active) | Below 3 voters there is no peer majority when a node fails, so the **object store arbitrates** via atomic create-if-absent on `manifest/<epoch+1>`. After waiting out the failed node's lease/withdrawal (`~lease_ttl_ms`, default 10 s), the surviving node takes over all slots safely. |
+| **3 nodes** | Yes (sweet spot for fastest failover) | Uses **Council majority permits**: peers continuously renew short-lived permits to every primary. When 1 node crashes or partitions, the surviving 2-of-3 majority revokes its permits and promotes an in-sync replica in tens to hundreds of milliseconds (`~failover_timeout_ms`) without waiting for object-store leases. |
+| **4+ nodes (even or odd)** | Yes | Any single-node failure (and up to `⌊(N-1)/2⌋` failures) uses fast peer-majority failover (e.g., 3 of 4 alive). If an even cluster splits cleanly in half (such as 2 vs. 2) so neither side has a majority, nodes without a majority **withdraw** (stop serving, flush pending writes to the store) and fall back to **object-store arbitration**, allowing one side to resume cleanly instead of stalling indefinitely. |
+
+If a partitioned node later rejoins holding unpersisted writes, Tremula merges commutative operations cleanly via **salvage** (and never resurrects expired leases).
 
 ## Next Steps
 

@@ -56,7 +56,8 @@ Cluster membership, slot placement, shard-depth rules, secondary index definitio
 
 ### Paxos Elections + Lease Permits
 
-With 3 or more voting nodes, `Control` and `Council` coordinate manifest changes via single-decree Paxos (`cluster.prepare` / `cluster.accept`) before writing epoch `N + 1`:
+With 3 or more voting nodes (`Control::MIN_COUNCIL = 3`), `Control` and `Council` coordinate manifest changes via single-decree Paxos (`cluster.prepare` / `cluster.accept`) before writing epoch `N + 1`:
+- **1–2 voting nodes (no peer majority):** Below `MIN_COUNCIL`, `Control#update` skips Paxos voting and relies on the object store's atomic create-if-absent (`manifest/<epoch+1>`) together with lease expiry/withdrawal (`lease_ttl_ms`). That lets a 1-node `--store` cluster scale cleanly to 2 nodes with full `replication_factor = 2` HA without requiring an odd node count.
 - **Permits:** Every primary requires active permits from a majority of voters to execute writes or `"primary"` reads. Peers renew permits on every `cluster.ping` (`failover_timeout / 6`, default 10 ms), valid for `failover_timeout / 2` (default 30 ms).
 - **Split-brain prevention:** When a majority votes to replace a silent node, voters stop granting it permits and wait for all previously granted permits to expire before finalizing `cluster.accept`—guaranteeing non-overlapping primaries.
 - **Asymmetric network cuts:** Failure detection requires a majority of voters to report a node silent, ages third-party reports up to `failover_timeout / 3`, excuses local pauses, and routes around asymmetric cuts via `cluster.relay` through a mutually reachable peer.
