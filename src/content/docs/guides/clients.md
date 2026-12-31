@@ -3,11 +3,25 @@ title: Clients, Shell & Prepared Paths
 description: Choosing between Client and ClusterClient, using tremula shell interactively or in scripts, and optimizing hot paths with Prepared Paths and Binary Path IR.
 ---
 
-This guide covers connecting to Tremula from Crystal applications (`Tremula::Client` and `Tremula::ClusterClient`), using the built-in `tremula shell` CLI, and compiling reusable **Prepared Paths & Binary Path IR** for high-throughput or parameterized workloads.
+This guide covers connecting to Tremula using the official client SDKs (`Client` and `ClusterClient`), using the built-in `tremula shell` CLI, and compiling reusable **Prepared Paths & Binary Path IR** for high-throughput or parameterized workloads.
 
-:::note[Client SDK availability]
-Today, Crystal ships as Tremula's official reference client SDK. For Go, Rust, TypeScript, Python, Ruby, or other languages, the [Wire Protocol Specification](../../reference/protocol/) provides the complete framing, CBOR payload profile, operation tables, and hex test vectors needed to build a native client.
-:::
+## Official Client SDKs
+
+All official clients share full protocol parity: 8-byte binary framing, restricted CBOR (including Tag 258 sets and Tag 0 timestamps), multiplexed `Client` (TCP, TLS, Unix sockets, pipelines, prepared path handles `"PH"`, live push subscriptions), and topology-aware `ClusterClient` (FNV-1a slot routing, 1,500 ms read-your-writes stickiness, and per-slot `write_id` failover retries).
+
+| Language | Repository | Runtime / Target | Key Features |
+|---|---|---|---|
+| **Crystal** | [tremula-dev/tremula-crystal](https://github.com/tremula-dev/tremula-crystal) | Crystal >= 1.22 | Reference SDK + shared protocol/routing core |
+| **Ruby** | [tremula-dev/tremula-ruby](https://github.com/tremula-dev/tremula-ruby) | Ruby >= 3.2 | Zero runtime gem dependencies; thread-safe multiplexed `Client` & `ClusterClient` |
+| **Node.js (TypeScript)** | [tremula-dev/tremula-node](https://github.com/tremula-dev/tremula-node) | Node >= 20 (ESM) | Strict TypeScript, zero runtime deps, `AsyncIterable` subscriptions |
+| **Rust** | [tremula-dev/tremula-rust](https://github.com/tremula-dev/tremula-rust) | Rust 2021 (`tokio`) | Async multiplexed `Client` & `ClusterClient`, `rustls` TLS, typed `Value` |
+| **Python** | [tremula-dev/tremula-python](https://github.com/tremula-dev/tremula-python) | Python >= 3.10 | Zero runtime deps, typed (`py.typed`), context-manager `Client` & `ClusterClient` |
+| **Swift** | [tremula-dev/tremula-swift](https://github.com/tremula-dev/tremula-swift) | Swift 6 (macOS / Linux) | Strict Swift 6 concurrency, zero external deps, `AsyncSequence` subscriptions |
+| **Java** | [tremula-dev/tremula-java](https://github.com/tremula-dev/tremula-java) | Java 17+ (Maven) | Zero runtime deps, `AutoCloseable`, TCP/TLS+SNI/Unix domain sockets |
+| **.NET (C#)** | [tremula-dev/tremula-dotnet](https://github.com/tremula-dev/tremula-dotnet) | .NET 8 / 10 | Zero runtime NuGet deps, `IAsyncDisposable`, `IAsyncEnumerable` subscriptions |
+| **PHP** | [tremula-dev/tremula-php](https://github.com/tremula-dev/tremula-php) | PHP >= 8.2 (Composer) | Zero runtime deps, PSR-4, exact 64-bit FNV-1a routing, full frame demuxing |
+
+Building a client for another language? See the [Wire Protocol Specification](../../reference/protocol/) for complete framing, restricted CBOR rules, operation tables, and hex test vectors.
 
 ## Choosing `Client` vs. `ClusterClient`
 

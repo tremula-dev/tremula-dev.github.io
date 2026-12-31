@@ -42,8 +42,8 @@ Tremula eliminates that trade-off by replacing the flat top-level keyspace with 
 Tremula is currently in active prerelease (`0.1.0`). Core storage, clustering, durability, security, and operational tooling are implemented and tested, while the ecosystem is still growing.
 :::
 
-- **Reference client SDK:** Today, the official client library (`Client` and `ClusterClient`) ships in the Tremula repository for Crystal applications.
-- **Other languages:** The binary wire protocol is small, self-contained (8-byte framing + restricted CBOR payloads), and backed by hex test vectors in the [Wire Protocol Specification](../../reference/protocol/) so clients in Go, Rust, TypeScript, Python, or Ruby can be implemented directly from the spec.
+- **Official client SDKs:** Full-featured `Client` and `ClusterClient` libraries are available for [Crystal](https://github.com/tremula-dev/tremula-crystal), [Ruby](https://github.com/tremula-dev/tremula-ruby), [Node.js / TypeScript](https://github.com/tremula-dev/tremula-node), [Rust](https://github.com/tremula-dev/tremula-rust), [Python](https://github.com/tremula-dev/tremula-python), [Swift](https://github.com/tremula-dev/tremula-swift), [Java](https://github.com/tremula-dev/tremula-java), [.NET](https://github.com/tremula-dev/tremula-dotnet), and [PHP](https://github.com/tremula-dev/tremula-php). See [Clients, Shell & Prepared Paths](../../guides/clients/).
+- **Other languages:** The binary wire protocol is small, self-contained (8-byte framing + restricted CBOR payloads), and backed by hex test vectors in the [Wire Protocol Specification](../../reference/protocol/) so clients in Go or other languages can be implemented directly from the spec.
 
 ## Where to Go Next
 
