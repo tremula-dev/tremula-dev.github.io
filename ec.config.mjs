@@ -1,3 +1,5 @@
+import { tremulaAspenDark, tremulaAspenLight } from './src/themes/tremula-aspen.mjs';
+
 const tremulaShellGrammar = {
   name: 'tremula-shell',
   scopeName: 'source.tremula-shell',
@@ -34,17 +36,18 @@ const tremulaShellGrammar = {
 };
 
 export default {
-  themes: ['everforest-dark', 'everforest-light'],
-  minSyntaxHighlightingColorContrast: 7,
+  themes: [tremulaAspenDark, tremulaAspenLight],
+  minSyntaxHighlightingColorContrast: 5.5,
   shiki: {
     langs: [tremulaShellGrammar],
   },
   styleOverrides: {
-    // Deep forest dark / warm sage paper light with prominent ink foregrounds.
-    codeBackground: ({ theme }) => (theme.type === 'dark' ? '#1c2420' : '#f0f2eb'),
-    codeForeground: ({ theme }) => (theme.type === 'dark' ? '#ece5d3' : '#1d2b24'),
-    borderColor: 'var(--sl-color-hairline)',
-    borderRadius: '0.15rem',
+    // Deep pine surfaces in both dark (#0f1612) and light (#17231d) modes so bold
+    // aspen/forest syntax colors stand out sharply against every page.
+    codeBackground: ({ theme }) => (theme.type === 'dark' ? '#0f1612' : '#17231d'),
+    codeForeground: '#f2f6ef',
+    borderColor: ({ theme }) => (theme.type === 'dark' ? '#2a3a32' : '#26382f'),
+    borderRadius: '0.2rem',
     borderWidth: '1px',
     codeFontFamily:
       "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
@@ -53,10 +56,20 @@ export default {
     uiFontFamily:
       "'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
     frames: {
-      editorTabBarBackground: 'var(--sl-color-gray-7)',
+      editorTabBarBackground: ({ theme }) => (theme.type === 'dark' ? '#16201b' : '#203028'),
       editorActiveTabBackground: ({ resolveSetting }) => resolveSetting('codeBackground'),
-      terminalTitlebarBackground: 'var(--sl-color-gray-7)',
+      editorActiveTabForeground: '#f2f6ef',
+      editorTabBarBorderBottomColor: '#2a3a32',
+      terminalTitlebarBackground: ({ theme }) => (theme.type === 'dark' ? '#16201b' : '#203028'),
+      terminalTitlebarForeground: '#c5d9ce',
+      terminalTitlebarBorderBottomColor: '#2a3a32',
+      terminalTitlebarDotsForeground: '#5b7a69',
       terminalBackground: ({ resolveSetting }) => resolveSetting('codeBackground'),
+      inlineButtonForeground: '#cfe0d6',
+      inlineButtonBackground: '#22332a',
+      inlineButtonBorder: '#354d41',
+      tooltipSuccessBackground: '#15803d',
+      tooltipSuccessForeground: '#f2f6ef',
       shadowColor: 'transparent',
     },
   },

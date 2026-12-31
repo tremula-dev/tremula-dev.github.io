@@ -22,10 +22,7 @@ export default defineConfig({
         '@fontsource-variable/jetbrains-mono',
         './src/styles/custom.css',
       ],
-      expressiveCode: {
-        themes: ['everforest-dark', 'everforest-light'],
-        minSyntaxHighlightingColorContrast: 7,
-      },
+      expressiveCode: true,
       social: [
         {
           icon: 'github',
