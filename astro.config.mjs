@@ -29,7 +29,7 @@ export default defineConfig({
         {
           icon: 'github',
           label: 'GitHub',
-          href: 'https://github.com/tremula-dev/tremula',
+          href: 'https://github.com/tremula-dev',
         },
       ],
       sidebar: [
