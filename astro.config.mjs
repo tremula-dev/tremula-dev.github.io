@@ -62,6 +62,13 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Plugins',
+          items: [
+            { label: 'Gates: Validation & Access', slug: 'guides/gates' },
+            { label: 'Objects with Methods', slug: 'guides/objects' },
+          ],
+        },
+        {
           label: 'Clients & Configuration',
           items: [
             { label: 'Clients, Shell & Prepared Paths', slug: 'guides/clients' },

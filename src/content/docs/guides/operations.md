@@ -175,7 +175,7 @@ tremula restore --from=s3://backups/cache --store=s3://bucket/cache-2 \
 tremula shell -e upgrade
 ```
 
-After running `upgrade`, older binaries that do not understand the new format can no longer join the cluster.
+Some features, such as [plugins](../gates/#before-you-start), need the new format. After running `upgrade`, older binaries that do not understand the new format can no longer join the cluster.
 
 ## Live Rotation of Tokens, Certificates & Secrets
 
@@ -207,6 +207,21 @@ Tremula reloads `--acl-file`, `--tls-cert`, `--tls-key`, `--peer-tls-ca`, and `-
 | `tremula_process_memory_bytes` / `tremula_process_memory_limit_bytes` | Process RSS and container cgroup limit (Linux) |
 | `tremula_evicted_total` | Ownership roots evicted due to memory pressure |
 | `tremula_throttled_requests_total` | Requests delayed by `max_requests_per_second` |
+
+### Plugins
+
+For clusters with [gates](../gates/) or [objects with methods](../objects/):
+
+| Metric | Meaning |
+|---|---|
+| `tremula_gate_asked_total` | Decisions of a gate |
+| `tremula_gate_refused_total` | What it refused, or would have refused with `mode=report` |
+| `tremula_gate_failed_total` | Crashes and exceeded limits. This should stay at 0 |
+| `tremula_gate_unasked_total` | Requests without an [identity](../gates/#identities), about which `authorize` wasn't asked |
+
+- Each node loads all plugins from the object store before it gets slots, so restarts take a little longer. `plugin list` shows in `missing_on` which nodes lack one.
+- Don't change plugins during a rolling upgrade: the change waits for the nodes that are just starting, and may be cancelled.
+- Backups contain the plugins. `tremula restore` lists what the gates object to, and with `--strict` exits with status 3 if there is anything.
 
 ## Alert Runbooks
 
