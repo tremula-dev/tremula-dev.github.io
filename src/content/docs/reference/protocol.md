@@ -69,7 +69,8 @@ type, as a [protocol error](#errors).
 
 The client chooses the id of each request, and the reply carries the same id. An id is free
 again once its reply has arrived or, for a subscription, once the subscription has ended. A
-client must not reuse an id before that. This allows 65535 requests in flight per connection.
+client must not reuse an id before that. If it has sent `unsubscribe` for one, it must wait for the reply to that, too,
+even if the subscription has ended by itself meanwhile: the request would end what has the id by then. This allows 65535 requests in flight per connection.
 
 Id 0 is reserved. NO_REPLY requests must use it, no other request may, and an Error frame with
 id 0 is about the connection as a whole.
@@ -80,6 +81,9 @@ The server starts the requests of one connection in the order they were sent, an
 effects of those before it. **Replies can arrive in a different order.** A write that waits for
 [confirmation](#consistency), or a request that takes a while, such as `save`, doesn't hold up the
 replies to requests after it. Clients must match replies by id.
+
+Requests about plugins (`plugin.*`) of one connection only start once the one before is done, because each may depend
+on that. No other request waits for them.
 
 ## Payloads
 
@@ -221,6 +225,8 @@ Keys with characters outside `[A-Za-z0-9_-]` can exist inside a stored map; text
 them directly, but pre-compiled binary plans (or `$N` key parameters) can address them safely. A
 client building text paths from untrusted text must still validate simple keys or use a
 parameterized binary plan instead.
+  In a cluster, only `get`, `exists`, `type`, `set`, `merge`, `del`, `incr`, and `decr` can write or read at
+  such a key. Other writes fail with `INVALIDPATH`.
 
 ## Errors
 
@@ -236,6 +242,15 @@ usable.
 | `WRONGTYPE` | The value at the path has the wrong type for this operation |
 | `NOAUTH` | Authentication is required, or the token is not valid |
 | `NOPERM` | The token doesn't permit this operation on this path |
+| `REFUSED` | A method has refused, or a gate, because the result would not be valid. The message starts with a code of its own. See [Gates](../../guides/gates/) |
+| `DENIED` | A gate doesn't let the user with this identity do this with this object |
+| `GATEFAILED` | A gate couldn't decide, so nothing has happened |
+| `GATELIMIT` | The request is about more objects than gates can look at. It has to be split up |
+| `NOGATE` | The node doesn't have a gate or a class that the data needs |
+| `BADPLUGIN` | A component or its settings can't be used, or there is no such plugin. Nothing has changed |
+| `INVALIDDATA` | A new gate would refuse what is there already. Nothing has changed |
+| `NOTREADY` | A node couldn't load a new plugin in time. Nothing has changed |
+| `SWITCHING` | Somebody else is changing the plugins, or this change was cancelled |
 | `OOM` | The memory limit was reached |
 | `CROSSSLOT` | The paths of one request belong to different slots |
 | `BUSYGROUP` | The consumer group already exists |
@@ -269,9 +284,16 @@ given a `token`:
 
 If the server requires authentication, everything except `hello`, `auth`, and `ping` fails with
 `NOAUTH` until `hello` or `auth` succeeds. Connections that send nothing for 10 seconds before that are
-closed, and so are those whose token is taken away or gets other permissions. A token grants read, write, subscribe, and admin
+closed, and so are those whose token is taken away or gets other permissions. A token grants read, write, call, subscribe, and admin
 permission by path prefix. Every path a request touches is checked, including `sources`
 and the operations and guards of a batch.
+
+### Identities
+
+Any request of a client can have the option `identity`: on whose behalf the application sends it. It can be any value except null, of at most 8 KiB as CBOR, and only
+means something to [gates and methods](../../guides/gates/#identities). Without it, a request is from the application itself, which gates don't restrict. With it, operations
+that need admin permission for the server or the cluster fail with `NOPERM`, whatever the token is. Null is
+`BADREQUEST`, and so is an identity on an operation inside a batch. Subscriptions keep theirs. A token still allows the same as without an identity.
 
 ## Operations
 
@@ -299,6 +321,7 @@ In the tables, `?` after a type marks an optional value. `any` is any non-null v
 | `touch` | yes | - | - | bool: false if missing. Restarts the idle TTLs that apply to the path |
 | `pttl` | yes | - | - | int: milliseconds left, -1 without expiry, -2 if missing |
 | `batch` | optional | array | `guards` array | `{committed: true, results}` or `{committed: false, failed_guard}`; see [Batches](#batches) |
+| `call` | yes | map? | - | whatever the method answers. The path is that of the object and the name of the method, the value its arguments; see [Objects](../../guides/objects/) |
 
 `ttl_ms` is a time to live from now. `expires_at` is absolute, and wins if both are given.
 `idle_ttl_ms` restarts whenever the node or something below it is accessed. When a node expires
@@ -308,7 +331,7 @@ or is deleted, everything below it goes too. `if_version` is the `version` from 
 
 The value of `batch` is an array of requests, each in the same form as a request payload. All
 paths must be in one slot, which is guaranteed if they share an ownership root. Operations that
-can't run in a batch are `children`, `batch` itself, and those under Subscriptions, Secondary
+can't run in a batch are `call`, `children`, `batch` itself, and those under Subscriptions, Secondary
 indexes, Connection and server, and Cluster.
 
 `guards` is an array of `{"path", "op", "value"}` maps, checked before any operation runs. `op`
@@ -429,7 +452,8 @@ Every event has `kind`, `event`, and `path`:
 | `del`, `flush`, `expired` | What was being followed was deleted, or expired |
 | `moved` | Another node has become the primary for the path |
 | `lagged` | The client read too slowly and events were dropped. Everything before this event was delivered |
-| `failed` | The query of a `live_query` could not be run again after a change, so its last result may be outdated |
+| `failed` | The query of a `live_query` could not be run again after a change, so its last result may be outdated. Or it couldn't be found out whether the user that the request is for may see a change |
+| `refused` | That user may not follow this any more |
 | `node_lost` | The connection to the cluster node that owns the path was lost |
 
 After `lagged`, `moved`, or `node_lost`, a client can resume a stream without a gap by following it again
@@ -464,6 +488,12 @@ Announcements are not kept, so a subscriber that isn't connected misses them.
 | `metrics` | - | - | - | map of request metrics. In a cluster, it has `salvaged_writes`, `conflicting_writes`, and `abandoned_writes`, too: see [Writes that were left behind](#writes-that-were-left-behind) |
 | `dbsize` | - | - | - | int: number of root keys |
 | `flush` | - | - | - | true. Removes everything |
+| `gate.check` | optional | - | `examples` int, `slot` int, `after` text, `plugins` array, `term` int, `since` int | `{checked, refused, failed, problems}`. Asks the gates whether they would accept the objects at or below the path as they are, and changes nothing. `problems` describes up to `examples` of them, by default 20, as `{path, gate, code, problem}`. All but `examples` are for nodes among each other. See [Gates](../../guides/gates/) |
+| `plugin.put` | - | any | - | `{digest, bytes}`. Stores a component or settings: bytes or text, at most 16 MiB |
+| `plugin.attach` | - | - | `pattern` text (required), `name` text (required), `component` text, `settings` text, `mode` text, `instructions` int, `isolated` bool, `former` bool, `force` bool | `{digest, changed, unconfirmed}`, and `before` and `late` if there was something to check. What isn't given stays as it is, also with another `component`. An empty text for `settings` removes them. `former` takes the version before the last change. If `late` couldn't be finished, it has `incomplete`, a text that says why. See [Gates](../../guides/gates/#attaching-it) |
+| `plugin.detach` | - | - | `pattern` text (required), `name` text (required) | `{changed, unconfirmed}` |
+| `plugin.list` | - | - | - | `{plugins, stored, pending}`. The last one is only there during a change |
+| `plugin.prune` | - | - | - | `{deleted}`: the hashes of what was neither attached, nor a former version, nor pending |
 | `save` | - | - | `all` bool | int: slots saved. Writes complete copies of the slots that have changed to the object store. This happens by itself from time to time. With `all`, it writes or checks all of them, and replaces what is damaged there |
 | `memory.usage` | yes | - | - | int: approximate bytes, or null |
 | `memory.stats` | - | - | - | `{used_bytes, expiry_entries}` |
@@ -499,7 +529,7 @@ With 256 slots, a `default_depth` of 1, and the rule `sessions` = 2:
 |---|---|---|---|---|
 | `cluster.topology` | - | - | - | see below |
 | `cluster.drain` | - | text? | - | `{node, leaving}`. Moves everything off a node before it is shut down. The value is the node's name, by default the receiving node |
-| `cluster.upgrade` | - | - | - | `{format}`. Uses the newest format that all nodes know. See [Versions](#versions) |
+| `cluster.upgrade` | - | - | - | `{format, waiting_for}`. Uses the newest format that all nodes know. `waiting_for` has the names of those with an older version, if there are any. See [Versions](#versions) |
 
 These need admin permission on `*`. The topology is a map:
 
@@ -532,7 +562,7 @@ reached, they ask each other for a read with the `consistency` `outdated`, which
 | Operation | Path | Value | Options | Result |
 |---|---|---|---|---|
 | `cluster.scatter` | - | array | `slots` array, `ids` array, `epoch` int (required), `primary` bool | `{slots, value}`: the slots it worked for, and their combined result. The value is a request. Reads have `slots`, writes have `ids` instead: `[slot, write_id]` for each slot |
-| `cluster.write` | - | array | `slot` int (required), `consistency` text (required) | the results of the first writes: `[true, result]` or `[false, code, detail]` for each. The value has a pair of a request and its `write_id` for each write, all of the same client. The primary carries them out in this order. It stops after one that changed nothing, since it doesn't remember those, or when it stops being the primary. The sender repeats the rest |
+| `cluster.write` | - | array | `slot` int (required), `consistency` text (required) | the results of the first writes: `[true, result]` or `[false, code, detail]` for each. The value has a pair of a request and its `write_id` for each write, and with plugins a third part, the [caller](#who-a-request-is-from). The primary carries them out in this order. It stops after one that changed nothing, since it doesn't remember those, or when it stops being the primary. The sender repeats the rest |
 | `cluster.relay` | - | array | `to` text (required) | the result of the request in the value, which the receiver passes on to the node `to`. For nodes that can't reach each other directly |
 | `cluster.ping` | - | - | `from` text (required), `to` text (required), `epoch` int (required), `permit` bool (required), `heard` map (required), `settled` int (required) | `{epoch, permit, healthy, heard}`. `healthy` is whether the receiver can reach the object store. Nodes need permits from a majority to act as primaries. `heard` maps each other node to the ms since it last showed that it is alive, or to -1 if nothing runs at its address. `settled` is the last manifest for which everything the sender confirmed before it is stored |
 | `cluster.prepare` | - | - | `to` text (required), `epoch` int (required), `ballot` array (required), `seal` bool | `{status}`: `ok`, `ahead`, `behind`, `ineligible`, or `outbid` (with the `round`). If the node has accepted a manifest for this epoch, there are its ballot as `accepted` and the `manifest`, too. First phase of electing manifest `epoch` |
@@ -544,6 +574,15 @@ reached, they ask each other for a read with the `consistency` `outdated`, which
 
 With the option `node`, `stream.follow`, `watch`, and `live_query` end with `node_lost` when the
 connection to that node fails. Nodes use it for subscriptions that they relay.
+
+##### Who a request is from
+
+If the manifest has plugins, a request that a node passes on has the option `caller`: `[kind, token, identity]`. `kind` is 1 for the application itself, 2 for a user
+with an identity, 3 for the cluster (such as to free memory), and 4 for writes that are repeated after a split. `token` is the name of
+the client's token, or null, and only kind 2 has an `identity`. Subscriptions have it from format 2 on, whether there are plugins or not.
+
+A request of a node without it is from nobody that is known. If gates or methods have to do with it, it fails with `TRYAGAIN` and has no effect. This happens
+when the sender doesn't know the manifest with the first plugin yet, so it tries again. Clients can't use the option (`BADREQUEST`).
 
 ##### Silent nodes
 
@@ -613,6 +652,8 @@ safe. The primary adds those that it doesn't have, each once:
 - All others, such as `set` and `del`, are only made if nothing else has changed that path since the
   slot went on. Otherwise they count as if they came before that change. `set` and `merge` with a map
   are looked at key by key.
+- What a call has changed in an [object](../../guides/objects/) is only made as a whole, and only if nothing else has changed
+  the object since the slot went on. After one call that is left out, so are the later ones of that object.
 - Leases aren't restored.
 
 `salvaged_writes` counts the writes that were added, `conflicting_writes` those of them that lost to a
@@ -630,8 +671,8 @@ Unless it runs with `--no-journal`, a node appends every write that it applies o
 replica before it confirms it to the primary, and a primary before it answers the client, whatever the
 consistency. With `--journal-sync`, the primary also waits for its disk before a write counts as confirmed.
 When all writes of a file are in the
-object store or with another primary, it is deleted. The files start with a line that has the format, a
-hash that identifies the cluster, and the id of the node. Records follow, each with its size and CRC-32.
+object store or with another primary, it is deleted. The files start with a line that has `tremula-journal`, or `tremula-journal-N` for
+format N from the second one on, a hash that identifies the cluster, and the id of the node. Records follow, each with its size and CRC-32.
 
 A node that finds files when it starts does this before it joins:
 
@@ -667,7 +708,71 @@ can increase. This is what makes it possible to replace the nodes of a running c
 
 Anything that an older version would misunderstand needs a new format: another meaning of something stored,
 new write operations, or new fields that must not be ignored. A version knows all formats that it can read. If one is
-too old, `tremula backup` and `tremula restore` of a version in between bring the data into a newer one.
+too old, `tremula backup` and `tremula restore --newest-format` of a version in between bring the data into a newer one.
+
+| Format | What is new |
+|---|---|
+| 1 | |
+| 2 | [Objects](../../guides/objects/) and [gates](../../guides/gates/): `plugins` and [what goes with it](#what-the-manifest-knows-about-plugins) in the manifest, components in the object store, the operations `plugin.*`, the operations `object.apply` and `object.guard` in the log, a fourth part of the state of a slot, and between nodes the option `caller`, the caller in `cluster.write`, `call`, and `gate.check` |
+
+These rules are for whoever changes any of this:
+
+- **A new cluster uses format 1** unless it is started with objects or gates. A restored one uses the format of the backup, or the
+  first one that its gates need. Nothing that is written in format 1 differs from what the first version writes.
+- **What needs a format is refused below it.** A node with `--object-class` or `--methods-only` doesn't start if the
+  cluster uses format 1, and says what to do.
+- **All nodes in the manifest count** for `cluster.upgrade`, including those that are down, until their leases are over and
+  they are removed. If such a node comes back later with an older version, it can't join. Like all manifests, the one with the new format needs a majority. The
+  manifest itself is already stored in the new format, so an older version can't take part from that moment on.
+- **What a version doesn't know, it never leaves out.** That goes for the format of an object or a journal, for
+  keys of the manifest, for more parts in anything that is a list, for operations in the log, and for records of the journal.
+  The node says what it has found, stops as if it had crashed, and exits with status 1. It doesn't change anything
+  before that. (The first version does the same when it starts. If it is running, it only logs that and
+  tries again, without having any slots.)
+- A backup fails if the cluster gets another format while it is made.
+
+#### What the manifest knows about plugins
+
+`plugins` is a list with a map for each class or gate, whether all nodes have it or not:
+
+| Key | Meaning |
+|---|---|
+| `pattern`, `name` | which objects it is for, and what it is called. There is only one with both |
+| `component` | SHA-256 of the component in hex, or null for what is part of Tremula (`methods-only`) |
+| `settings` | SHA-256 of its settings in hex, or null if there are none |
+| `interfaces` | what it is there for: `object`, `expiry`, `change-gate`, `access-gate` |
+| `mode` | `enforce` or `report` |
+| `instructions`, `isolated` | the limits of a call |
+
+The SHA-256 of this map in CBOR is the *digest* of the plugin. The components and settings are in `plugins/HASH-RANDOM` of the object store, in the [usual envelope](#objects).
+`RANDOM` is new for each upload, so a name that was deleted is never used again. This way, a request to delete something can arrive as late as it likes: what was uploaded since then has another name.
+Nodes only read what `uploads` names.
+
+There are other keys along with it:
+
+| Key | Meaning |
+|---|---|
+| `former_plugins` | the version before the last change of those in `plugins` that had one |
+| `ready` | a map from the id of each node to the digests of what it can use, of those in `plugins` and `pending` |
+| `pending` | a change that is going on, or null: its `id`, the `node` that takes care of it, all `plugins` as they are to be, and `problems`, a map from ids of nodes to why they can't use them |
+| `uploads` | a map from the hash of each component and settings in `plugins`, `former_plugins`, and `pending` to its name in the object store, without `plugins/` |
+| `cleanup` | what is just being deleted, or null: `node`, and `blobs`, a list of such names. No change may refer to these |
+| `sole` | the name of the only node that the cluster has ever had, whose options are followed. Empty if there was none yet, and null if only commands count |
+
+- `plugins` is only ever changed as a whole, by one manifest. A node takes the new list before it becomes the primary of anything because of
+  the same manifest.
+- **A change takes two manifests.** The first has it as `pending`, and each node puts in `ready` what it has loaded. The second replaces `plugins`, removes `pending`, and is only
+  allowed if all nodes with slots are ready for all of it. An answer to `cluster.manifest` has the epoch that is in effect on that node, by which the change knows that a node goes by the second one.
+- If the node with the change gives up, it removes `pending`. If it isn't in the manifest any more, or was silent for 30 seconds, the first voter does that. The same goes for `cleanup`, which is carried out first.
+- **Only nodes that are ready for all `plugins` get slots**, unless there is none.
+- A primary without exactly the version in the list refuses what an enforced plugin is about (`NOGATE`).
+- A node checks what is there with `gate.check` and the option `plugins`, a list of digests, which may be of pending ones. The answer to that has the terms and versions of the slot, and with `term` and `since`,
+  only what has changed after that is checked. Each answer is only about a part. If there is more, `last` is what to ask on `after`. A part ends after 2,000 objects, after 100 million units of work, or after half a second.
+
+#### The state of a slot
+
+Snapshots, copies for other nodes, and backups have the same list: the data, the ids of the last writes, which terms
+there were, and from format 2 on, if there are any, the patterns of the objects from which only a class may remove what has expired.
 
 ### Objects
 

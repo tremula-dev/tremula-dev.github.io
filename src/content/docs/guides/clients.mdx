@@ -897,6 +897,9 @@ tremula shell [options]
 | `ls [path]` / `children [path]` | `ls sessions.s1` | List immediate child keys |
 | `follow <path> [after]` | `follow jobs.orders 0-0` | Tail a stream live (`Ctrl+C` to stop) |
 | `watch [path]` | `watch sessions.s1` | Watch subtree mutations live |
+| `call <object>.<method> [json]` | `call sales.shoes.reserve {"quantity": 2}` | Call a [method of an object](../objects/) |
+| `gates [path]` | `gates orders` | Ask the [gates](../gates/) about what is there already |
+| `plugin attach\|rollback\|detach\|list\|put\|prune` | `plugin attach orders.* order gate.wasm` | [Manage plugins](../gates/#attaching-it) |
 | `info` / `metrics` / `top` | `top` | Inspect server stats, metrics, and largest subtrees |
 | `cluster` / `drain [node]` / `upgrade` / `save [all]` | `cluster` | Cluster inspection and administration |
 | `help` / `exit` | `exit` | Show help or leave the shell |

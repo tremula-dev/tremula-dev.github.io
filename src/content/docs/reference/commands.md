@@ -19,6 +19,7 @@ Every request in Tremula is a CBOR array `[op, path?, value?, opts?]` sent insid
 | **Analytics & bitmaps** | `bloom.*`, `hll.*`, `ts.*`, `bit.*` | [Lists, Sets, Sorted Sets & Analytics](../../guides/specialized-structures/) |
 | **Live push subscriptions** | `stream.follow`, `watch`, `live_query`, `unsubscribe` | [Live Subscriptions](../../guides/subscriptions/) |
 | **Equality secondary indexes** | `index.create`, `index.query`, `index.list`, `index.drop` | [Secondary Indexes](../../guides/indexes/) |
+| **Methods, gates & plugins** | `call`, `gate.check`, `plugin.*` | [Gates](../../guides/gates/), [Objects with Methods](../../guides/objects/) |
 | **Auth, prepared paths & diagnostics** | `ping`, `hello`, `auth`, `path.prepare`, `info`, `metrics`, `memory.*` | [Clients, Shell & Prepared Paths](../../guides/clients/) |
 | **Sharding & cluster administration** | `shard.*`, `cluster.topology`, `cluster.drain`, `cluster.upgrade`, `save` | [Running a Cluster](../../guides/clustering/) |
 
@@ -63,23 +64,25 @@ All data operations (every batchable operation plus `batch`, `children`, `flush`
     - `"eventual"` (default): answered by the primary or any up-to-date replica (within ~1 second of the primary).
     - `"primary"`: answered only by the slot's primary so it reflects all confirmed writes.
   - Inside a `batch`, `consistency` goes on the outer `batch` request, never on nested operations.
+- **`identity`** (any value but null, at most 8 KiB; for every operation): the user on whose behalf the application sends this, for [gates and methods](../../guides/gates/#identities). Not inside a batch. `NOPERM` for admin commands.
 - **`write_id`** (`array`: `[session : text, number : int, oldest : int]`):
   - Accepted on **write** operations in cluster mode for idempotent retries after connection loss or failover (rejected on reads, inside nested batch ops, or on standalone servers).
   - `session` is a 1–64 byte client-unique string; `number` is strictly increasing per session; `oldest` (<= `number`) lets the server garbage-collect older remembered results. Results are retained for 1 hour (up to 4,096 active sessions per slot).
 
 ### ACL permissions
 
-When authentication is enabled (`--acl-file` / `--acl`), every operation requires one of four prefix-scoped permissions on every path it touches (including `sources`, batch operations, and batch guards):
+When authentication is enabled (`--acl-file` / `--acl`), every operation requires one of five prefix-scoped permissions on every path it touches (including `sources`, batch operations, and batch guards):
 - **Public (no auth required):** `ping`, `hello`, `auth`
 - **Auth only (any valid token):** `unsubscribe`, `path.prepare`
 - **Read (`r`):** read-only data operations, `index.list`, `index.query`, `info`, `metrics`, `dbsize`, `memory.*`, `shard.rules`, `shard.route`, `shard.stats`
 - **Write (`w`):** all mutating data operations, `batch`, `lease.*`, `stream.group.*` writes
+- **Call (`c`):** `call`. `w` doesn't include it, nor the other way round
 - **Subscribe (`s`):** `stream.follow`, `watch`, `live_query`
-- **Admin (`a`):** `flush`, `save`, `shard.set_depth`, `shard.del_depth`, `index.create`, `index.drop`, `cluster.topology`, `cluster.drain`, `cluster.upgrade` (cluster admin commands require `a` on `*`)
+- **Admin (`a`):** `flush`, `save`, `shard.set_depth`, `shard.del_depth`, `index.create`, `index.drop`, `gate.check`, `plugin.*`, `cluster.topology`, `cluster.drain`, `cluster.upgrade` (`plugin.*` and the cluster admin commands require `a` on `*`)
 
 ### Batchability
 
-Every operation marked **Batchable: yes** can execute inside a `batch` transaction. Operations marked **Batchable: no** (`children`, `batch`, subscriptions, secondary indexes, connection/server/sharding/cluster commands) are rejected inside a batch with `BADREQUEST`.
+Every operation marked **Batchable: yes** can execute inside a `batch` transaction. Operations marked **Batchable: no** (`children`, `batch`, `call`, subscriptions, secondary indexes, connection/server/sharding/cluster commands) are rejected inside a batch with `BADREQUEST`.
 
 ---
 
@@ -182,6 +185,12 @@ Returns the effective remaining lifetime in milliseconds at `path` (minimum acro
 
 ## Atomic Batches and Guards
 
+### `call`
+Runs a method of an object, which is a component of the server. See [Objects with Behaviour](../../guides/objects/).
+- **Path:** required, `<object>.<method>` | **Value:** `map?` (arguments) | **Options:** common only | **ACL:** `c` on `<object>.<method>` | **Batchable:** no
+- **Returns:** whatever the method answers.
+- **Notes:** Everything that the method changes is applied together, or nothing at all. Unlike other writes, the default consistency is `durable` whatever `--write-consistency` says. With a `write_id`, a repeated call returns the first answer without running again.
+
 ### `batch`
 Executes an array of operations atomically under a single slot's lock. If any guard fails, nothing runs; if any operation fails, every prior mutation in the batch is rolled back (including versions, expiry schedules, and secondary indexes) and no watch events are emitted.
 - **Path:** optional | **Value:** `array` of nested request payloads `[op, path?, value?, opts?]` (must be non-empty) | **ACL:** checked per nested operation and guard | **Batchable:** no
@@ -197,7 +206,7 @@ Executes an array of operations atomically under a single slot's lock. If any gu
   - `{"committed" => true, "results" => Array(Value)}` on success.
   - `{"committed" => false, "failed_guard" => Int64}` (0-based index of the first failing guard) if a guard does not hold.
   - On operation error, returns that operation's error frame after rolling back all prior changes.
-- **Errors:** `CROSSSLOT` if any operation, source, or guard path routes to a different slot; `INVALIDPATH` if a path is above ownership roots; `BADREQUEST` if empty, containing non-batchable ops, or containing per-op `consistency`/`write_id`.
+- **Errors:** `CROSSSLOT` if any operation, source, or guard path routes to a different slot; `INVALIDPATH` if a path is above ownership roots; `BADREQUEST` if empty, containing non-batchable ops, or containing per-op `consistency`/`write_id`/`identity`.
 
 ---
 
@@ -259,7 +268,7 @@ Returns the number of elements in the list at `path` (`0` if missing).
 
 ### `set.add`
 Adds one or more members to the set at concrete `path`, creating the set if absent.
-- **Path:** required (concrete) | **Value:** `array` (non-empty) | **Options:** common only | **ACL:** `w` | **Batchable:** yes
+- **Path:** required (concrete) | **Value:** `array` (non-empty; `NaN` rejected) | **Options:** common only | **ACL:** `w` | **Batchable:** yes
 - **Returns:** `Int64` — count of newly added members.
 
 ### `set.rem`
@@ -544,7 +553,7 @@ Cancels an active subscription on the current connection. No further `Push` fram
 When the server closes a subscription, it sends a final `Push` frame with `END_OF_STREAM` (`0x08`):
 `{"kind" => "stream" | "watch" | "live_query", "event" => "closed", "path" => String, "reason" => String}`
 
-Close reasons: `"del"`, `"flush"`, `"expired"`, `"moved"` (slot primary moved), `"lagged"` (slow consumer dropped events), `"failed"` (`live_query` re-evaluation failed), `"node_lost"` (relayed peer connection lost).
+Close reasons: `"del"`, `"flush"`, `"expired"`, `"moved"` (slot primary moved), `"lagged"` (slow consumer dropped events), `"failed"` (`live_query` re-evaluation failed, or a gate couldn't decide what the user may see), `"refused"` (a gate no longer lets the user follow this), `"node_lost"` (relayed peer connection lost).
 
 ---
 
@@ -711,6 +720,35 @@ Returns the cluster's current manifest topology, used by `ClusterClient` and ope
   }
   ```
 
+### `gate.check`
+Asks the gates whether they would accept the objects at or below the path as they are, for example before a gate is enforced. Changes nothing. See [Gates](../../guides/gates/).
+- **Path:** optional (default: everything) | **Value:** none | **Options:** `examples` int (default 20) | **ACL:** `a` on the path | **Batchable:** no
+- **Returns:** `{"checked" => Int64, "refused" => Int64, "failed" => Int64, "problems" => [{"path" => String, "gate" => String, "code" => String, "problem" => String}]}`.
+
+### `plugin.put`
+Stores a component or its settings under its hash. That alone changes nothing. For this and the next four, see [Attaching a gate](../../guides/gates/#attaching-it). The requests of one connection for these five are carried out one after the other, in order, without holding up others.
+- **Path:** forbidden | **Value:** `bytes` or `text`, at most 16 MiB | **Options:** none | **ACL:** `a` on `*`, without an identity | **Batchable:** no
+- **Returns:** `{"digest" => String, "bytes" => Int64}`. **Errors:** `TOOBIG`, `NOSTORE`, `SWITCHING`.
+
+### `plugin.attach`
+Attaches a component to all objects that match a pattern, or changes the one with this pattern and name, on all nodes.
+- **Path:** forbidden | **Value:** none | **Options:** `pattern` text and `name` text (required), `component` and `settings` text (hashes of `plugin.put`; an empty text removes the settings), `mode` text (`enforce` or `report`), `instructions` int (1,000 to 100,000,000,000), `isolated` bool, `former` bool (the version before the last change; all but `force` is ignored then), `force` bool | **ACL:** `a` on `*`, without an identity | **Batchable:** no
+- **Returns:** `{"digest" => String, "changed" => Bool, "unconfirmed" => Array(String)}`, and for an enforced gate that checks changes `before` and `late` like the result of `gate.check`. If `late` has a text `incomplete`, the change was made, but not everything that was written in the meantime could be checked: use `gate.check` later.
+- **Errors:** `BADPLUGIN`, `INVALIDDATA`, `NOTREADY`, `SWITCHING`, `NOSTORE`: nothing has changed. After `TRYAGAIN`, or if the connection was lost, look at `plugin.list` or repeat it. **Don't repeat it with `former`**: that swaps two versions, so doing it twice leads back.
+
+### `plugin.detach`
+- **Path:** forbidden | **Value:** none | **Options:** `pattern` text and `name` text (required) | **ACL:** `a` on `*`, without an identity | **Batchable:** no
+- **Returns:** `{"changed" => true, "unconfirmed" => Array(String)}`. **Errors:** `BADPLUGIN`, `SWITCHING`. Repeated after a lost connection, it says `BADPLUGIN` if it had worked.
+
+### `plugin.list`
+- **Path:** forbidden | **Value:** none | **Options:** none | **ACL:** `a` on `*`, without an identity | **Batchable:** no
+- **Returns:** `{"plugins" => [{"pattern", "name", "component", "settings", "interfaces", "mode", "instructions", "isolated", "digest", "missing_on" => Array(String), "former" => map?}], "stored" => [{"digest" => String, "used" => Bool}]}`, and `"pending" => {"node", "plugins", "problems"}` during a change.
+
+### `plugin.prune`
+Deletes stored components and settings that are neither attached, nor a former version, nor part of a change.
+- **Path:** forbidden | **Value:** none | **Options:** none | **ACL:** `a` on `*`, without an identity | **Batchable:** no
+- **Returns:** `{"deleted" => Array(String)}`.
+
 ### `cluster.drain`
 Marks a node as leaving so the cluster hands off all of its primary and replica slots to other nodes before shutdown.
 - **Path:** forbidden | **Value:** `text?` (target node name; defaults to the receiving node) | **Options:** none | **ACL:** `a` on `*` | **Batchable:** no
@@ -719,7 +757,7 @@ Marks a node as leaving so the cluster hands off all of its primary and replica 
 ### `cluster.upgrade`
 Advances the cluster's active storage/wire format to the highest format supported by all current nodes after a rolling upgrade.
 - **Path:** forbidden | **Value:** none | **Options:** none | **ACL:** `a` on `*` | **Batchable:** no
-- **Returns:** `{"format" => Int64}`.
+- **Returns:** `{"format" => Int64}`, and `"waiting_for" => Array(String)` if there are nodes with an older version, even if they are down. Until they have been replaced or given up, nothing changes.
 
 ---
 
@@ -733,12 +771,25 @@ Advances the cluster's active storage/wire format to the highest format supporte
 | `UNKNOWNPLAN` | Prepared path handle (`"PH"`) is unknown or was evicted on this connection | Stays open |
 | `WRONGTYPE` | Existing value at path is incompatible with the operation | Stays open |
 | `NOAUTH` | Missing or invalid authentication token | Stays open (closed after 10s without auth) |
-| `NOPERM` | Token lacks required `r`/`w`/`s`/`a` permission on one or more accessed paths | Stays open |
+| `NOPERM` | Token lacks required `r`/`w`/`c`/`s`/`a` permission on one or more accessed paths | Stays open |
+| `REFUSED` | A method or a [gate](../../guides/gates/) doesn't accept this | Stays open |
+| `DENIED` | A gate doesn't let the user with this identity do this with this object | Stays open |
+| `GATEFAILED` | A gate couldn't decide, so nothing has happened | Stays open |
+| `GATELIMIT` | Too many objects in one request for gates to look at | Stays open |
+| `NOGATE` | The node lacks a gate or a class that the data needs | Stays open |
+| `BADPLUGIN` | A component or its settings can't be used, or there is no such plugin. Nothing has changed | Stays open |
+| `INVALIDDATA` | A new gate would refuse what is there already. Nothing has changed | Stays open |
+| `NOTREADY` | A node couldn't load a new plugin in time. Nothing has changed | Stays open |
+| `SWITCHING` | Somebody else is changing the plugins, or this change was cancelled | Stays open |
 | `OOM` | Memory limit reached and nothing can be evicted | Stays open |
 | `CROSSSLOT` | Paths in one `batch`, `hll.merge`, or `bit.op` belong to different slots | Stays open |
 | `BUSYGROUP` | Consumer group already exists | Stays open |
 | `NOGROUP` | Consumer group does not exist | Stays open |
 | `TRYAGAIN` | No primary currently available for the slot, or node is shutting down | Stays open |
+| `REFUSED` | The method of an object returned an error. The message starts with its code, e.g. `sold-out: only 0 left`. Nothing has changed | Stays open |
+| `FAILED` | The class of an object failed or took too much time, memory, or instructions. Nothing has changed | Stays open |
+| `NOCLASS` | The node has no class for this object | Stays open |
+| `OVERDUE` | Something in the object has expired, but its class couldn't deal with that yet. It is tried again | Stays open |
 | `NOSTORE` | Object store unreachable for a write that requires durability | Stays open |
 | `TIMEOUT` | Write could not be confirmed within `--write-timeout` | Stays open |
 | `NOREPLICAS` | `replicated` write sent to a standalone server | Stays open |

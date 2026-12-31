@@ -115,6 +115,17 @@ peer_tls: true
 | `--write-timeout=MS` | `write_timeout_ms` | `15_000` | `100..86_400_000` | Maximum wait for write confirmation before returning `TIMEOUT`. |
 | `--drain-on-shutdown` | `drain_on_shutdown` | `false` | bool | On `SIGTERM`/`SIGINT`, drain slots to peers (up to 120s) before closing. |
 
+### Plugins
+
+What is attached to paths belongs to the cluster, and [`plugin attach`](../gates/#attaching-it) changes it without a restart. These options are only for a new cluster, or for a single node to develop with. Later, they have no effect but a warning.
+
+| CLI Flag | YAML Key | Default | Description |
+|---|---|---|---|
+| `--object-class=PATTERN=FILE` | `object_classes` | `[]` | [Gate](../gates/) or [class](../objects/) for the objects that match, e.g. `orders.*=order_gate.wasm`. Can be followed by `,settings=FILE`, `,mode=report`, and `,name=NAME`. Repeatable; needs `--store`. |
+| `--methods-only=PATTERN` | `methods_only` | `[]` | Objects that only methods can change. Repeatable; needs `--store`. |
+| `--object-instructions=N` | `object_instructions` | `10_000_000` | Instructions that one call or decision of these plugins may take. |
+| `--object-isolation` | `object_isolation` | `false` | Fresh memory for each call, which takes about 1 ms more. |
+
 ### Security and TLS Flags
 
 | CLI Flag | YAML Key | Default | Description |
@@ -157,8 +168,10 @@ sha256:HEX_DIGEST:NAME:PREFIX=PERMS[,PREFIX2=PERMS...]
 - **Permissions:**
   - `r` — Read (`get`, `exists`, `children`, `index.query`, `info`, `metrics`, etc.)
   - `w` — Write (`set`, `merge`, `incr`, `del`, `batch`, `lease.*`, etc.)
+  - `c` — Call [methods of objects](../objects/) (`call`; `w` doesn't include it)
   - `s` — Subscribe (`stream.follow`, `watch`, `live_query`)
-  - `a` — Admin (implies `r`, `w`, `s`, plus `flush`, `save`, `shard.set_depth`, `index.create`/`drop`, and `cluster.*` when granted on `*`)
+  - `a` — Admin (implies `r`, `w`, `c`, `s`, plus `flush`, `save`, `shard.set_depth`, `index.create`/`drop`, and, when granted on `*`, `plugin.*` and `cluster.*`)
+- **Permissions of single users:** Tokens are for applications. To decide by user and by what is in an object, use [gates and identities](../gates/#identities).
 - **Prefixes:** `*` or `.` matches the entire tree; a prefix like `sessions` matches `sessions`, `sessions.*`, and `sessions[*]`.
 - **Pre-hashed tokens (recommended):** Store only the 64-character lowercase SHA-256 hex digest (`sha256:...`) so plaintext tokens never sit on server disks:
 
