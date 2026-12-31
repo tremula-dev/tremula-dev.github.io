@@ -10,8 +10,8 @@ Get a single Tremula node running locally and explore the tree interactively in 
 Building Tremula from source requires [Crystal](https://crystal-lang.org/) `>= 1.22.0`.
 
 ```bash
-git clone https://github.com/tremula-dev/tremula-server.git
-cd tremula-server
+git clone https://github.com/tremula-dev/tremula.git
+cd tremula
 shards install
 crystal build --release -Dexecution_context src/cli.cr -o bin/tremula
 ```

@@ -18,7 +18,7 @@ Add `tremula` to your application's `shard.yml` and run `shards install`:
 ```yaml title="shard.yml"
 dependencies:
   tremula:
-    github: tremula-dev/tremula
+    github: tremula-dev/tremula-crystal
 ```
 
 ## The Complete Session & Cart App
