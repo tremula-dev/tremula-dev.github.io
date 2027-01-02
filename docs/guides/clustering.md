@@ -29,15 +29,15 @@ Point a single node at an object store (for example `s3://`, `gs://`, `az://`, o
 
 Starting `tremula` without `--store` runs a single purely in-memory process with no object store, journal, or cluster background tasks.
 
-:::caution[Standalone nodes cannot live-join a cluster]
+<Caution title="Standalone nodes cannot live-join a cluster">
 Because cluster membership, leases, and split-brain fencing are anchored on the shared object store, you cannot attach additional nodes to a running standalone process. Switching from standalone to a cluster requires restarting with `--store=...` (starting empty or repopulating from your application). If you expect to scale out later, start with a single node using `--store`.
-:::
+</Caution>
 
 ## Hands-On: 3-Node Local Cluster
 
-:::note[Stop any standalone server first]
+<Note title="Stop any standalone server first">
 If you still have a standalone Tremula node listening on port `7420` from the [Quickstart](/getting-started/quickstart/), stop it (`Ctrl+C`) before starting the 3-node cluster below so ports `7420`, `7421`, and `7422` are free.
-:::
+</Note>
 
 ### 1. Create a Shared Local Store and Launch 3 Nodes
 
@@ -73,8 +73,8 @@ curl http://127.0.0.1:9092/readyz
 
 Run a quick program using `ClusterClient`, which learns the slot map from any seed node, routes writes directly to slot primaries, and retries idempotently across failovers:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="verify_cluster.cr"
 require "tremula"
 
@@ -92,8 +92,8 @@ ensure
   cluster.close
 end
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="verify_cluster.rb"
 require "tremula"
 
@@ -107,8 +107,8 @@ Tremula::ClusterClient.open(
   puts "Active nodes: #{cluster.nodes.map(&:name).sort}"
 end
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="verify_cluster.ts"
 import { ClusterClient } from "@tremula/client";
 
@@ -130,8 +130,8 @@ try {
   await cluster.close();
 }
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="verify_cluster.rs"
 use std::time::Duration;
 use tremula::{tremula_map, ClusterClient, ClusterConfig, SetOptions};
@@ -167,8 +167,8 @@ async fn main() -> tremula::Result<()> {
     Ok(())
 }
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="verify_cluster.py"
 from tremula import ClusterClient
 
@@ -181,8 +181,8 @@ with ClusterClient(
     print("Views:", cluster.get("sessions.s1.views"))  # 1
     print("Active nodes:", sorted(n.name for n in cluster.nodes))
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="verify_cluster.swift"
 import Tremula
 
@@ -197,8 +197,8 @@ try await cluster.incr("sessions.s1.views", consistency: "replicated")
 print("Views: \(try await cluster.get("sessions.s1.views"))") // 1
 print("Active nodes: \(cluster.nodes.map(\.name).sorted())")
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="VerifyCluster.java"
 import dev.tremula.SetOptions;
 import dev.tremula.TremulaClusterClient;
@@ -229,8 +229,8 @@ try (TremulaClusterClient cluster = TremulaClusterClient.builder()
     System.out.println("Active nodes: " + names);
 }
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="VerifyCluster.cs"
 using Tremula;
 
@@ -248,8 +248,8 @@ Console.WriteLine($"Views: {await cluster.GetAsync("sessions.s1.views")}"); // 1
 var names = cluster.Nodes.Select(n => n.Name).Order().ToList();
 Console.WriteLine($"Active nodes: [{string.Join(", ", names)}]");
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="verify_cluster.php"
 <?php
 
@@ -278,8 +278,8 @@ try {
     $cluster->close();
 }
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ### 4. Test Live Failover (Optional)
 

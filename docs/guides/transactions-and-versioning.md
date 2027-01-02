@@ -25,8 +25,8 @@ It is easy to confuse `pipeline` with `batch`, but they solve different problems
 
 Every node carries a monotonically increasing `version` returned by `get_meta`. Passing `if_version` to `set` performs a compare-and-swap against **that exact target path's version**:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="optimistic_cas.cr"
 # Seed the target node
 client.set("sessions.s1.status", "open")
@@ -39,8 +39,8 @@ ver = meta["version"].as(Int64)
 updated = client.set("sessions.s1.status", "checked_out", if_version: ver)
 puts "Updated: #{updated}" # => true (or false if another writer modified it first)
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="optimistic_cas.rb"
 # Seed the target node
 client.set("sessions.s1.status", "open")
@@ -53,8 +53,8 @@ ver = meta["version"]
 updated = client.set("sessions.s1.status", "checked_out", if_version: ver)
 puts "Updated: #{updated}" # => true (or false if another writer modified it first)
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="optimistic_cas.ts"
 // Seed the target node
 await client.set("sessions.s1.status", "open");
@@ -67,8 +67,8 @@ const ver = meta["version"] as number;
 const updated = await client.set("sessions.s1.status", "checked_out", { ifVersion: ver });
 console.log(`Updated: ${updated}`); // true (or false if another writer modified it first)
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="optimistic_cas.rs"
 use tremula::SetOptions;
 
@@ -89,8 +89,8 @@ let updated = client
     .await?;
 println!("Updated: {updated}"); // true (or false if another writer modified it first)
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="optimistic_cas.py"
 # Seed the target node
 client.set("sessions.s1.status", "open")
@@ -104,8 +104,8 @@ ver = meta["version"]
 updated = client.set("sessions.s1.status", "checked_out", if_version=ver)
 print(f"Updated: {updated}")  # True (or False if another writer modified it first)
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="optimistic_cas.swift"
 // Seed the target node
 try await client.set("sessions.s1.status", value: "open")
@@ -118,8 +118,8 @@ let ver = meta["version"]!.intValue!
 let updated = try await client.set("sessions.s1.status", value: "checked_out", ifVersion: ver)
 print("Updated: \(updated)") // true (or false if another writer modified it first)
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="OptimisticCas.java"
 import dev.tremula.SetOptions;
 import java.util.Map;
@@ -139,8 +139,8 @@ boolean updated = client.set(
 );
 System.out.println("Updated: " + updated); // true (or false if another writer modified it first)
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="OptimisticCas.cs"
 // Seed the target node
 await client.SetAsync("sessions.s1.status", "open");
@@ -153,8 +153,8 @@ var ver = (long)meta["version"]!;
 var updated = await client.SetAsync("sessions.s1.status", "checked_out", ifVersion: ver);
 Console.WriteLine($"Updated: {updated}"); // true (or false if another writer modified it first)
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="optimistic_cas.php"
 // Seed the target node
 $client->set('sessions.s1.status', 'open');
@@ -167,14 +167,14 @@ $ver = (int) $meta['version'];
 $updated = $client->set('sessions.s1.status', 'checked_out', ifVersion: $ver);
 echo 'Updated: ' . ($updated ? 'true' : 'false') . "\n"; // true (or false if another writer modified it first)
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 You can also use `nx: true` (create only if absent or expired) and `xx: true` (update only if currently present) on `set`.
 
-:::tip[Guarding a parent subtree while updating a child]
+<Tip title="Guarding a parent subtree while updating a child">
 Because `if_version` checks the version of the **target path** passed to `set`, reading `get_meta("sessions.s1")` and passing its version to `set("sessions.s1.status", ..., if_version: ...)` will not match. To guard on an **ancestor's** version while updating a child—catching concurrent writes to *any* sibling under `sessions.s1`—use a `batch` with a `"version"` guard on `sessions.s1` as shown below.
-:::
+</Tip>
 
 ## Atomic Single-Slot `batch` Transactions
 
@@ -196,8 +196,8 @@ Each guard is a map `{"path" => String, "op" => String?, "value" => Value?}`:
 
 Because all paths under `wallets.acme.*` share one ownership root (when `wallets` has `shard_depth = 2`, or the default depth `1`), a single `batch` can verify balances, check a parent version, transfer funds, and append a ledger entry atomically:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="batch_transfer.cr"
 # Seed the wallet subtree first
 client.set(
@@ -232,8 +232,8 @@ else
   puts "Aborted at guard index #{res["failed_guard"]} — reload and retry"
 end
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="batch_transfer.rb"
 # Seed the wallet subtree first
 client.set("wallets.acme", { "checking" => 200, "savings" => 50 })
@@ -265,8 +265,8 @@ else
   puts "Aborted at guard index #{res["failed_guard"]} — reload and retry"
 end
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="batch_transfer.ts"
 // Seed the wallet subtree first
 await client.set("wallets.acme", { checking: 200, savings: 50 });
@@ -300,8 +300,8 @@ if (res["committed"] === true) {
   console.log(`Aborted at guard index ${res["failed_guard"]} — reload and retry`);
 }
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="batch_transfer.rs"
 use tremula::{tremula_map, BatchGuard, Request};
 
@@ -355,8 +355,8 @@ if res["committed"].as_bool() == Some(true) {
     );
 }
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="batch_transfer.py"
 from tremula import Request
 
@@ -391,8 +391,8 @@ if res["committed"] is True:
 else:
     print(f"Aborted at guard index {res['failed_guard']} — reload and retry")
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="batch_transfer.swift"
 // Seed the wallet subtree first
 try await client.set("wallets.acme", value: ["checking": 200, "savings": 50])
@@ -424,8 +424,8 @@ if res["committed"]?.boolValue == true {
     print("Aborted at guard index \(res["failed_guard"] ?? .null) — reload and retry")
 }
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="BatchTransfer.java"
 import dev.tremula.Request;
 import java.util.List;
@@ -463,8 +463,8 @@ if (Boolean.TRUE.equals(res.get("committed"))) {
     System.out.println("Aborted at guard index " + res.get("failed_guard") + " — reload and retry");
 }
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="BatchTransfer.cs"
 // Seed the wallet subtree first
 await client.SetAsync("wallets.acme", new Dictionary<string, object?>
@@ -505,8 +505,8 @@ else
     Console.WriteLine($"Aborted at guard index {res["failed_guard"]} — reload and retry");
 }
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="batch_transfer.php"
 use Tremula\Request;
 
@@ -540,15 +540,15 @@ if ($res['committed'] === true) {
     echo "Aborted at guard index {$res['failed_guard']} — reload and retry\n";
 }
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ### Automatic Rollback on Error
 
 If any operation inside a `batch` fails at runtime (such as `WRONGTYPE` or 64-bit integer overflow), Tremula **rolls back every earlier mutation in the batch**—restoring values, versions, expirations, and secondary indexes—and emits zero `watch` or `stream.follow` notifications:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="batch_rollback.cr"
 client.set("wallets.acme.checking", 150_i64)
 client.set("wallets.acme.label", "not-a-number")
@@ -568,8 +568,8 @@ end
 # The earlier `decr` was rolled back completely
 puts "Checking unchanged: #{client.get("wallets.acme.checking")}" # => 150
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="batch_rollback.rb"
 client.set("wallets.acme.checking", 150)
 client.set("wallets.acme.label", "not-a-number")
@@ -587,8 +587,8 @@ end
 # The earlier `decr` was rolled back completely
 puts "Checking unchanged: #{client.get("wallets.acme.checking")}" # => 150
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="batch_rollback.ts"
 import { ClientError } from "@tremula/client";
 
@@ -610,8 +610,8 @@ try {
 // The earlier `decr` was rolled back completely
 console.log("Checking unchanged:", await client.get("wallets.acme.checking")); // 150
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="batch_rollback.rs"
 use tremula::Request;
 
@@ -638,8 +638,8 @@ println!(
     client.get("wallets.acme.checking").await?
 ); // 150
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="batch_rollback.py"
 from tremula import ClientError, Request
 
@@ -658,8 +658,8 @@ except ClientError as exc:
 # The earlier `decr` was rolled back completely
 print(f"Checking unchanged: {client.get('wallets.acme.checking')}")  # 150
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="batch_rollback.swift"
 try await client.set("wallets.acme.checking", value: 150)
 try await client.set("wallets.acme.label", value: "not-a-number")
@@ -678,8 +678,8 @@ do {
 let checking = try await client.get("wallets.acme.checking")
 print("Checking unchanged: \(checking)") // 150
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="BatchRollback.java"
 import dev.tremula.Request;
 import dev.tremula.TremulaClientException;
@@ -701,8 +701,8 @@ try {
 // The earlier `decr` was rolled back completely
 System.out.println("Checking unchanged: " + client.get("wallets.acme.checking")); // 150
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="BatchRollback.cs"
 await client.SetAsync("wallets.acme.checking", 150L);
 await client.SetAsync("wallets.acme.label", "not-a-number");
@@ -723,8 +723,8 @@ catch (TremulaClientException ex)
 // The earlier `decr` was rolled back completely
 Console.WriteLine($"Checking unchanged: {await client.GetAsync("wallets.acme.checking")}"); // 150
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="batch_rollback.php"
 use Tremula\Exception\ClientException;
 use Tremula\Request;
@@ -745,8 +745,8 @@ try {
 // The earlier `decr` was rolled back completely
 echo 'Checking unchanged: ' . $client->get('wallets.acme.checking') . "\n"; // 150
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ### Slot & Batchability Rules
 

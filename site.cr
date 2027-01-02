@@ -5,7 +5,7 @@ require "./src/*"
 site = Doctopus::Site.new("Tremula", url: "https://tremula.dev",
   description: "In-memory, tree-structured distributed cache and key/value store with surgical path updates, " \
                "cascading expiry, rich data structures, and object-store durability.")
-site.pages "docs"
+site.pages Doctopus.markdown("docs")
 site.files "public"
 site.theme = Theme.new
 site.stylesheets << "/fonts/fonts.css"

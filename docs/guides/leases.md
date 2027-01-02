@@ -20,14 +20,14 @@ A lease is stored as a regular expiring map node `{"owner" => String, "fence" =>
 3. **`lease.release`** (`path`, `fence`)
    - Deletes the lease immediately if and only if the current `fence` matches, returning `true` (or `false` if already expired or superseded).
 
-:::note[Partition safety in clusters]
+<Note title="Partition safety in clusters">
 In clustered deployments, leases are **never resurrected during partition salvage**. If a partitioned node held an old lease that expired, rejoining the cluster will never restore that expired lock.
-:::
+</Note>
 
 ## Full Acquire, Renew & Release Example
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="leases.cr"
 # Acquire a 10-second exclusive lease
 acq = client.lease_acquire("locks.billing_run", 10_000_i64, "worker-7")
@@ -55,8 +55,8 @@ else
   puts "Lock currently held by #{acq["owner"]?}"
 end
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="leases.rb"
 # Acquire a 10-second exclusive lease
 acq = client.lease_acquire("locks.billing_run", 10_000, "worker-7")
@@ -84,8 +84,8 @@ else
   puts "Lock currently held by #{acq["owner"]}"
 end
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="leases.ts"
 // Acquire a 10-second exclusive lease
 const acq = await client.leaseAcquire("locks.billing_run", 10_000, "worker-7");
@@ -113,8 +113,8 @@ if (acq["acquired"] === true) {
   console.log(`Lock currently held by ${acq["owner"]}`);
 }
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="leases.rs"
 // Acquire a 10-second exclusive lease
 let acq = client
@@ -145,8 +145,8 @@ if acq["acquired"].as_bool() == Some(true) {
     println!("Lock currently held by {:?}", acq.get("owner"));
 }
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="leases.py"
 # Acquire a 10-second exclusive lease
 acq = client.lease_acquire("locks.billing_run", 10_000, "worker-7")
@@ -173,8 +173,8 @@ if acq["acquired"] is True:
 else:
     print(f"Lock currently held by {acq.get('owner')}")
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="leases.swift"
 // Acquire a 10-second exclusive lease
 let acq = try await client.leaseAcquire("locks.billing_run", ttlMs: 10_000, owner: "worker-7")
@@ -209,8 +209,8 @@ if acq["acquired"]?.boolValue == true,
     print("Lock currently held by \(acq["owner"]?.stringValue ?? "unknown")")
 }
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="Leases.java"
 import java.time.Instant;
 import java.util.Map;
@@ -243,8 +243,8 @@ if (Boolean.TRUE.equals(acq.get("acquired"))) {
     System.out.println("Lock currently held by " + acq.get("owner"));
 }
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="Leases.cs"
 // Acquire a 10-second exclusive lease
 var acq = await client.LeaseAcquireAsync("locks.billing_run", 10_000, "worker-7");
@@ -279,8 +279,8 @@ else
     Console.WriteLine($"Lock currently held by {acq.GetValueOrDefault("owner")}");
 }
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="leases.php"
 // Acquire a 10-second exclusive lease
 $acq = $client->leaseAcquire('locks.billing_run', 10_000, 'worker-7');
@@ -311,8 +311,8 @@ if ($acq['acquired'] === true) {
     echo 'Lock currently held by ' . ($acq['owner'] ?? 'unknown') . "\n";
 }
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ## Validating Fencing Tokens Downstream
 
@@ -325,8 +325,8 @@ Why does Tremula return a monotonic `fence` integer? Consider a classic split-br
 
 Because `41 < 42`, the downstream store rejects Worker A's stale write! If your protected state also lives in Tremula under the same slot as the lock, you can enforce the fence atomically with a guarded `batch`:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="fenced_write.cr"
 def fenced_update(client : Tremula::Client, fence : Int64, payload : String) : Bool
   res = client.batch(
@@ -342,8 +342,8 @@ def fenced_update(client : Tremula::Client, fence : Int64, payload : String) : B
   res["committed"] == true
 end
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="fenced_write.rb"
 def fenced_update(client, fence, payload)
   res = client.batch(
@@ -359,8 +359,8 @@ def fenced_update(client, fence, payload)
   res["committed"] == true
 end
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="fenced_write.ts"
 import type { Client } from "@tremula/client";
 
@@ -380,8 +380,8 @@ async function fencedUpdate(client: Client, fence: number, payload: string): Pro
   return res["committed"] === true;
 }
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="fenced_write.rs"
 use tremula::{BatchGuard, Client, Request};
 
@@ -402,8 +402,8 @@ async fn fenced_update(client: &Client, fence: i64, payload: &str) -> tremula::R
     Ok(res["committed"].as_bool() == Some(true))
 }
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="fenced_write.py"
 from tremula import Client, Request
 
@@ -420,8 +420,8 @@ def fenced_update(client: Client, fence: int, payload: str) -> bool:
     )
     return res["committed"] is True
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="fenced_write.swift"
 func fencedUpdate(client: TremulaClient, fence: Int64, payload: String) async throws -> Bool {
     let res = try await client.batch(
@@ -437,8 +437,8 @@ func fencedUpdate(client: TremulaClient, fence: Int64, payload: String) async th
     return res["committed"]?.boolValue == true
 }
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="FencedWrite.java"
 import dev.tremula.Request;
 import dev.tremula.TremulaClient;
@@ -461,8 +461,8 @@ static boolean fencedUpdate(TremulaClient client, long fence, String payload) {
     return Boolean.TRUE.equals(res.get("committed"));
 }
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="FencedWrite.cs"
 async Task<bool> FencedUpdateAsync(TremulaClient client, long fence, string payload)
 {
@@ -480,8 +480,8 @@ async Task<bool> FencedUpdateAsync(TremulaClient client, long fence, string payl
     return res["committed"] is true;
 }
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="fenced_write.php"
 use Tremula\Client;
 use Tremula\Request;
@@ -502,8 +502,8 @@ function fencedUpdate(Client $client, int $fence, string $payload): bool
     return $res['committed'] === true;
 }
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 *(Initialize `jobs.billing.last_fence` to `0` before the first fenced write, or run an initial `set` with `nx: true`.)*
 

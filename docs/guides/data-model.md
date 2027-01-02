@@ -40,9 +40,9 @@ A **concrete path** pinpoints a single node in the tree:
   - `sessions.s42.cart[-1]`
 - Paths can nest up to **128 segments** deep.
 
-:::tip[Auto-vivification]
+<Tip title="Auto-vivification">
 Writing to a nested path such as `sessions.s42.prefs.theme` automatically creates any missing intermediate `map` nodes (`sessions`, `sessions.s42`, `sessions.s42.prefs`). If an intermediate node already exists and is not a `map` (or not a `list` for an index segment), the command fails with `WRONGTYPE`.
-:::
+</Tip>
 
 For read queries using wildcards, slices, filters, and projections, see [Paths & Queries](/guides/queries/).
 
@@ -84,8 +84,8 @@ When working with nested maps, choose between replacing the entire subtree and m
 - **`set`** replaces the target node completely. Any child keys not present in the new map are discarded, and any previous TTL is cleared unless you pass `keep_ttl: true`.
 - **`merge`** recursively deep-merges a map into an existing map at `path`. Untouched sibling keys—and existing expirations on both the map and its children—are preserved.
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="set_vs_merge.cr"
 client.set("sessions.s1.prefs", {"theme" => "light", "density" => "compact"})
 
@@ -97,8 +97,8 @@ client.merge("sessions.s1.prefs", {"lang" => "en"})
 client.set("sessions.s1.prefs", {"theme" => "dark"})
 # => {"theme" => "dark"}
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="set_vs_merge.rb"
 client.set("sessions.s1.prefs", { "theme" => "light", "density" => "compact" })
 
@@ -110,8 +110,8 @@ client.merge("sessions.s1.prefs", { "lang" => "en" })
 client.set("sessions.s1.prefs", { "theme" => "dark" })
 # => { "theme" => "dark" }
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="set_vs_merge.ts"
 await client.set("sessions.s1.prefs", { theme: "light", density: "compact" });
 
@@ -123,8 +123,8 @@ await client.merge("sessions.s1.prefs", { lang: "en" });
 await client.set("sessions.s1.prefs", { theme: "dark" });
 // => { theme: "dark" }
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="set_vs_merge.rs"
 client
     .set(
@@ -145,8 +145,8 @@ client
     .await?;
 // => {"theme": "dark"}
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="set_vs_merge.py"
 client.set("sessions.s1.prefs", {"theme": "light", "density": "compact"})
 
@@ -158,8 +158,8 @@ client.merge("sessions.s1.prefs", {"lang": "en"})
 client.set("sessions.s1.prefs", {"theme": "dark"})
 # => {"theme": "dark"}
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="set_vs_merge.swift"
 try await client.set("sessions.s1.prefs", value: [
     "theme": "light",
@@ -174,8 +174,8 @@ try await client.merge("sessions.s1.prefs", value: ["lang": "en"])
 try await client.set("sessions.s1.prefs", value: ["theme": "dark"])
 // => ["theme": "dark"]
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="SetVsMerge.java"
 client.set("sessions.s1.prefs", Map.of("theme", "light", "density", "compact"));
 
@@ -187,8 +187,8 @@ client.merge("sessions.s1.prefs", Map.of("lang", "en"));
 client.set("sessions.s1.prefs", Map.of("theme", "dark"));
 // => {theme=dark}
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="SetVsMerge.cs"
 await client.SetAsync("sessions.s1.prefs", new Dictionary<string, object?>
 {
@@ -210,8 +210,8 @@ await client.SetAsync("sessions.s1.prefs", new Dictionary<string, object?>
 });
 // => { ["theme"] = "dark" }
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="set_vs_merge.php"
 $client->set('sessions.s1.prefs', ['theme' => 'light', 'density' => 'compact']);
 
@@ -223,8 +223,8 @@ $client->merge('sessions.s1.prefs', ['lang' => 'en']);
 $client->set('sessions.s1.prefs', ['theme' => 'dark']);
 // => ['theme' => 'dark']
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 For targeted field updates, writing directly to the leaf path (`client.set("sessions.s1.prefs.theme", "dark")`, `client.incr("sessions.s1.views")`, `client.toggle("sessions.s1.muted")`) is even faster and avoids sending sibling fields over the wire.
 
@@ -235,8 +235,8 @@ Every node in the tree maintains a monotonically increasing integer `version`:
 - Mutating any node increments its own `version` **and the `version` of every ancestor up to the root**.
 - Reading `get_meta(path)` returns the value alongside its `version`, `type`, effective `pttl`, and estimated `approx_bytes`.
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="versioning_basics.cr"
 client.set("sessions.s1", {"user" => {"name" => "Ada"}, "views" => 0_i64})
 v1 = client.get_meta("sessions.s1").not_nil!["version"].as(Int64)
@@ -246,8 +246,8 @@ client.incr("sessions.s1.views")
 v2 = client.get_meta("sessions.s1").not_nil!["version"].as(Int64)
 # v2 > v1
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="versioning_basics.rb"
 client.set("sessions.s1", { "user" => { "name" => "Ada" }, "views" => 0 })
 v1 = client.get_meta("sessions.s1")["version"]
@@ -257,8 +257,8 @@ client.incr("sessions.s1.views")
 v2 = client.get_meta("sessions.s1")["version"]
 # v2 > v1
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="versioning_basics.ts"
 await client.set("sessions.s1", { user: { name: "Ada" }, views: 0 });
 const v1 = Number((await client.getMeta("sessions.s1"))!["version"]);
@@ -268,8 +268,8 @@ await client.incr("sessions.s1.views");
 const v2 = Number((await client.getMeta("sessions.s1"))!["version"]);
 // v2 > v1
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="versioning_basics.rs"
 client
     .set(
@@ -291,8 +291,8 @@ let v2 = client.get_meta("sessions.s1").await?.unwrap()["version"]
     .unwrap();
 // v2 > v1
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="versioning_basics.py"
 client.set("sessions.s1", {"user": {"name": "Ada"}, "views": 0})
 v1 = client.get_meta("sessions.s1")["version"]
@@ -302,8 +302,8 @@ client.incr("sessions.s1.views")
 v2 = client.get_meta("sessions.s1")["version"]
 # v2 > v1
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="versioning_basics.swift"
 try await client.set("sessions.s1", value: [
     "user": ["name": "Ada"],
@@ -316,8 +316,8 @@ try await client.incr("sessions.s1.views")
 let v2 = try await client.getMeta("sessions.s1")?["version"]?.intValue ?? 0
 // v2 > v1
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="VersioningBasics.java"
 client.set("sessions.s1", Map.of("user", Map.of("name", "Ada"), "views", 0L));
 long v1 = ((Number) client.getMeta("sessions.s1").get("version")).longValue();
@@ -327,8 +327,8 @@ client.incr("sessions.s1.views");
 long v2 = ((Number) client.getMeta("sessions.s1").get("version")).longValue();
 // v2 > v1
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="VersioningBasics.cs"
 await client.SetAsync("sessions.s1", new Dictionary<string, object?>
 {
@@ -342,8 +342,8 @@ await client.IncrAsync("sessions.s1.views");
 var v2 = (long)(await client.GetMetaAsync("sessions.s1"))!["version"]!;
 // v2 > v1
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="versioning_basics.php"
 $client->set('sessions.s1', ['user' => ['name' => 'Ada'], 'views' => 0]);
 $v1 = $client->getMeta('sessions.s1')['version'];
@@ -353,8 +353,8 @@ $client->incr('sessions.s1.views');
 $v2 = $client->getMeta('sessions.s1')['version'];
 // $v2 > $v1
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 This makes optimistic concurrency straightforward at any level of the tree—you can check whether a single field changed (with `if_version` on `set`) or whether *anything* beneath a parent entity changed (with a `"version"` guard in an atomic `batch`). See [Batches & Optimistic Concurrency](/guides/transactions-and-versioning/).
 

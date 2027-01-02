@@ -62,8 +62,8 @@ shard_depths:
 
 You can also inspect routing and rules at runtime:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="inspect_routing.cr"
 # Check which slot and ownership root a path maps to
 route = client.shard_route("sessions.s42.cart[0].sku")
@@ -73,8 +73,8 @@ puts route # => {"single_shard" => true, "slot" => ..., "owner_key" => "sessions
 rules = client.shard_rules
 puts rules
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="inspect_routing.rb"
 # Check which slot and ownership root a path maps to
 route = client.shard_route("sessions.s42.cart[0].sku")
@@ -84,8 +84,8 @@ p route # => { "single_shard" => true, "slot" => ..., "owner_key" => "sessions.s
 rules = client.shard_rules
 p rules
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="inspect_routing.ts"
 // Check which slot and ownership root a path maps to
 const route = await client.shardRoute("sessions.s42.cart[0].sku");
@@ -95,8 +95,8 @@ console.log(route); // { single_shard: true, slot: ..., owner_key: "sessions.s42
 const rules = await client.shardRules();
 console.log(rules);
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="inspect_routing.rs"
 // Check which slot and ownership root a path maps to
 let route = client.shard_route("sessions.s42.cart[0].sku").await?;
@@ -106,8 +106,8 @@ println!("{route:?}"); // {"single_shard": true, "slot": ..., "owner_key": "sess
 let rules = client.shard_rules().await?;
 println!("{rules:?}");
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="inspect_routing.py"
 # Check which slot and ownership root a path maps to
 route = client.shard_route("sessions.s42.cart[0].sku")
@@ -117,8 +117,8 @@ print(route)  # {'single_shard': True, 'slot': ..., 'owner_key': 'sessions.s42'}
 rules = client.shard_rules()
 print(rules)
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="inspect_routing.swift"
 // Check which slot and ownership root a path maps to
 let route = try await client.shardRoute("sessions.s42.cart[0].sku")
@@ -128,8 +128,8 @@ print(route) // ["single_shard": true, "slot": ..., "owner_key": "sessions.s42"]
 let rules = try await client.shardRules()
 print(rules)
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="InspectRouting.java"
 // Check which slot and ownership root a path maps to
 Map<String, Object> route = client.shardRoute("sessions.s42.cart[0].sku");
@@ -139,8 +139,8 @@ System.out.println(route); // {single_shard=true, slot=..., owner_key=sessions.s
 Map<String, Object> rules = client.shardRules();
 System.out.println(rules);
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="InspectRouting.cs"
 // Check which slot and ownership root a path maps to
 var route = await client.ShardRouteAsync("sessions.s42.cart[0].sku");
@@ -151,8 +151,8 @@ var rules = await client.ShardRulesAsync();
 foreach (var (prefix, depth) in rules)
     Console.WriteLine($"{prefix} = {depth}");
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="inspect_routing.php"
 // Check which slot and ownership root a path maps to
 $route = $client->shardRoute('sessions.s42.cart[0].sku');
@@ -162,12 +162,12 @@ print_r($route); // ['single_shard' => true, 'slot' => ..., 'owner_key' => 'sess
 $rules = $client->shardRules();
 print_r($rules);
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
-:::caution[Shard depths can only change while the prefix is empty]
+<Caution title="Shard depths can only change while the prefix is empty">
 You can add a new rule at runtime with `shard.set_depth` **only while no data exists under that prefix**. In a cluster, startup `--shard-depth` flags are pinned into the manifest when the store is first initialized. To change the shard depth of a prefix that already holds data, back up the store and restore it with the new `--shard-depth` flag—see [Changing Slot Count or Shard Depths](/guides/operations/#changing-slot-count-or-shard-depths).
-:::
+</Caution>
 
 ## Operations Above Ownership Roots
 

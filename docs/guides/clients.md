@@ -39,8 +39,8 @@ Building a client for another language? See the [Wire Protocol Specification](/r
 
 `Client` multiplexes up to 65,535 concurrent requests and live subscriptions over one connection, coalescing pipelined frames into chunked socket writes:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="client_usage.cr"
 require "tremula"
 
@@ -65,8 +65,8 @@ ensure
   client.close
 end
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="client_usage.rb"
 require "tremula"
 
@@ -91,8 +91,8 @@ ensure
   client.close
 end
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="client_usage.ts"
 import { Client } from "@tremula/client";
 
@@ -119,8 +119,8 @@ try {
   await client.close();
 }
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="client_usage.rs"
 use std::time::Duration;
 use tremula::{tremula_map, Client, ClientConfig, Request, SetOptions, TlsConfig};
@@ -165,8 +165,8 @@ async fn main() -> tremula::Result<()> {
     Ok(())
 }
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="client_usage.py"
 import os
 from tremula import Client, Request
@@ -189,8 +189,8 @@ with Client("127.0.0.1", 7420) as client:
     ])
     print(replies)
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="client_usage.swift"
 import Foundation
 import Tremula
@@ -219,8 +219,8 @@ let replies = try await client.pipeline([
 ])
 print(replies)
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="ClientUsage.java"
 import dev.tremula.Request;
 import dev.tremula.SetOptions;
@@ -256,8 +256,8 @@ try (TremulaClient client = TremulaClient.connect("127.0.0.1", 7420)) {
     System.out.println(replies);
 }
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="ClientUsage.cs"
 using Tremula;
 
@@ -288,8 +288,8 @@ var replies = await client.PipelineAsync([
 ]);
 Console.WriteLine(string.Join(", ", replies));
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="client_usage.php"
 <?php
 
@@ -322,15 +322,15 @@ try {
     $client->close();
 }
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ### Using `ClusterClient`
 
 Give `ClusterClient` one or more seed addresses—it discovers the remaining nodes and slot placement automatically via `cluster.topology`:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal check title="cluster_client_usage.cr"
 require "tremula"
 
@@ -359,8 +359,8 @@ ensure
   cluster.close
 end
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="cluster_client_usage.rb"
 require "tremula"
 
@@ -385,8 +385,8 @@ Tremula::ClusterClient.open(
   p results
 end
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="cluster_client_usage.ts"
 import { ClusterClient } from "@tremula/client";
 
@@ -418,8 +418,8 @@ try {
   await cluster.close();
 }
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="cluster_client_usage.rs"
 use std::time::Duration;
 use tremula::{ClusterClient, ClusterConfig, Request, SetOptions, TlsConfig};
@@ -460,8 +460,8 @@ async fn main() -> tremula::Result<()> {
     Ok(())
 }
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="cluster_client_usage.py"
 import os
 from tremula import ClusterClient, Request
@@ -486,8 +486,8 @@ with ClusterClient(
     ])
     print(results)
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="cluster_client_usage.swift"
 import Foundation
 import Tremula
@@ -514,8 +514,8 @@ let results = try await cluster.pipeline([
 ])
 print(results)
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="ClusterClientUsage.java"
 import dev.tremula.Request;
 import dev.tremula.SetOptions;
@@ -547,8 +547,8 @@ try (TremulaClusterClient cluster = TremulaClusterClient.builder()
     System.out.println(results);
 }
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="ClusterClientUsage.cs"
 using Tremula;
 
@@ -572,8 +572,8 @@ var results = await cluster.PipelineAsync([
 ]);
 Console.WriteLine(string.Join(", ", results));
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="cluster_client_usage.php"
 <?php
 
@@ -610,15 +610,15 @@ try {
     $cluster->close();
 }
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ## Object Mapping (Typed Models)
 
 Every official client includes native object mapping on both `Client` and `ClusterClient`. Store a strongly typed model at a root path, mutate individual nested fields surgically (for example `incr("sessions.s1.views")`), and hydrate the updated model back with full type safety:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="object_mapping.cr"
 require "tremula"
 
@@ -644,8 +644,8 @@ client.incr("sessions.s1.views")
 session = client.get("sessions.s1", as: Session)
 puts "#{session.try(&.name)}: #{session.try(&.views)} views" # => Ada: 1 views
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="object_mapping.rb"
 require "tremula"
 
@@ -668,8 +668,8 @@ client.incr("sessions.s1.views")
 session = client.get("sessions.s1", as: Session)
 puts "#{session.name}: #{session.views} views" # => Ada: 1 views
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="object_mapping.ts"
 import { defineModel, t } from "@tremula/client";
 
@@ -692,8 +692,8 @@ await client.incr("sessions.s1.views");
 const session = await client.getAs("sessions.s1", Session);
 console.log(`${session?.name}: ${session?.views} views`); // Ada: 1 views
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="object_mapping.rs"
 use serde::{Deserialize, Serialize};
 use tremula::SetOptions;
@@ -728,8 +728,8 @@ if let Some(s) = session {
     println!("{}: {} views", s.name, s.views); // Ada: 1 views
 }
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="object_mapping.py"
 from dataclasses import dataclass, field
 from tremula import tremula_field
@@ -751,8 +751,8 @@ client.incr("sessions.s1.views")
 session = client.get_as("sessions.s1", Session)
 print(f"{session.name}: {session.views} views")  # Ada: 1 views
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="object_mapping.swift"
 import Tremula
 
@@ -780,8 +780,8 @@ if let session = try await client.get("sessions.s1", as: Session.self) {
     print("\(session.name): \(session.views) views") // Ada: 1 views
 }
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="ObjectMapping.java"
 import dev.tremula.SetOptions;
 import dev.tremula.TremulaField;
@@ -803,8 +803,8 @@ client.incr("sessions.s1.views");
 Session session = client.get("sessions.s1", Session.class);
 System.out.println(session.name() + ": " + session.views() + " views"); // Ada: 1 views
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="ObjectMapping.cs"
 using System.Text.Json.Serialization;
 using Tremula;
@@ -823,8 +823,8 @@ await client.IncrAsync("sessions.s1.views");
 var session = await client.GetAsync<Session>("sessions.s1");
 Console.WriteLine($"{session?.Name}: {session?.Views} views"); // Ada: 1 views
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="object_mapping.php"
 <?php
 
@@ -859,8 +859,8 @@ $client->incr('sessions.s1.views');
 $session = $client->getAs('sessions.s1', Session::class);
 echo "{$session->name}: {$session->views} views\n"; // Ada: 1 views
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ## Interactive Shell (`tremula shell`)
 
@@ -916,8 +916,8 @@ By default, every wire request sends the `path` as a CBOR text string that the s
    - Stateless: works across any connection and forwards across cluster nodes as-is.
 3. **Positional Parameters (`$0`, `$1`, ...):** Both `"PH"` handles and `"PI"` plans support `$0`, `$1`, ... in key segments, list indices, and filter predicates, bound via `params` (scalars: string, int64, float64, bool, or null).
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="prepared_paths.cr"
 # Option A: Stateless Binary Path IR ("PI") compiled once in the client via pathological
 plan = Pathological::Plan.compile("sessions.$0.cart[?(@.qty > $1)].sku")
@@ -932,8 +932,8 @@ skus_s2 = client.get(handle, params: ["s2", 5_i64])
 views_plan = Pathological::Plan.compile("sessions.$0.views")
 client.incr(views_plan, params: ["s1"])
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="prepared_paths.rb"
 # Connection-scoped 6-byte Prepared Handle ("PH")
 handle = client.prepare_path("sessions.$0.cart[?(@.qty > $1)].sku")
@@ -944,8 +944,8 @@ skus_s2 = client.get(handle, params: ["s2", 5])
 views_handle = client.prepare_path("sessions.$0.views")
 client.incr(views_handle, params: ["s1"])
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="prepared_paths.ts"
 // Connection-scoped 6-byte Prepared Handle ("PH")
 const handle = await client.preparePath("sessions.$0.cart[?(@.qty > $1)].sku");
@@ -956,8 +956,8 @@ const skusS2 = await client.get(handle, { params: ["s2", 5] });
 const viewsHandle = await client.preparePath("sessions.$0.views");
 await client.incr(viewsHandle, 1, { params: ["s1"] });
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="prepared_paths.rs"
 use tremula::Value;
 
@@ -978,8 +978,8 @@ client
     .call_plan("incr", &views_handle, None, Some(vec![Value::from("s1")]), None)
     .await?;
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="prepared_paths.py"
 # Connection-scoped 6-byte Prepared Handle ("PH")
 handle = client.prepare_path("sessions.$0.cart[?(@.qty > $1)].sku")
@@ -990,8 +990,8 @@ skus_s2 = client.get(handle, params=["s2", 5])
 views_handle = client.prepare_path("sessions.$0.views")
 client.incr(views_handle, params=["s1"])
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="prepared_paths.swift"
 // Connection-scoped 6-byte Prepared Handle ("PH")
 let handle = try await client.preparePath("sessions.$0.cart[?(@.qty > $1)].sku")
@@ -1002,8 +1002,8 @@ let skusS2 = try await client.get(planBytes: handle, params: ["s2", 5])
 let viewsHandle = try await client.preparePath("sessions.$0.views")
 try await client.incr(planBytes: viewsHandle, params: ["s1"])
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="PreparedPaths.java"
 import java.util.List;
 
@@ -1016,8 +1016,8 @@ Object skusS2 = client.get(handle, List.of("s2", 5L));
 byte[] viewsHandle = client.preparePath("sessions.$0.views");
 client.incr(viewsHandle, 1L, List.of("s1"), null);
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="PreparedPaths.cs"
 // Connection-scoped 6-byte Prepared Handle ("PH")
 byte[] handle = await client.PreparePathAsync("sessions.$0.cart[?(@.qty > $1)].sku");
@@ -1028,8 +1028,8 @@ var skusS2 = await client.GetAsync(handle, @params: ["s2", 5L]);
 byte[] viewsHandle = await client.PreparePathAsync("sessions.$0.views");
 await client.IncrAsync(viewsHandle, @params: ["s1"]);
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="prepared_paths.php"
 <?php
 
@@ -1042,15 +1042,15 @@ $skusS2 = $client->get($handle, params: ['s2', 5]);
 $viewsHandle = $client->preparePath('sessions.$0.views');
 $client->incr($viewsHandle, params: ['s1']);
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ### Handling Reconnection & `UNKNOWNPLAN`
 
 Because `"PH"` handles are scoped to a single connection (and LRU-evicted after 256 handles per connection), a reconnected socket or an evicted slot will respond with error code **`UNKNOWNPLAN`**. Wrap hot prepared-handle calls in a small helper that re-prepares automatically on `UNKNOWNPLAN`:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="prepared_handle_recovery.cr"
 class QueryCache
   @handle : Bytes? = nil
@@ -1068,8 +1068,8 @@ class QueryCache
   end
 end
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="prepared_handle_recovery.rb"
 class QueryCache
   def initialize(client, template)
@@ -1088,8 +1088,8 @@ class QueryCache
   end
 end
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="prepared_handle_recovery.ts"
 import { Client, ClientError, type TremulaValue } from "@tremula/client";
 
@@ -1115,8 +1115,8 @@ class QueryCache {
   }
 }
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="prepared_handle_recovery.rs"
 use tremula::{Client, Value};
 
@@ -1152,8 +1152,8 @@ impl QueryCache {
     }
 }
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="prepared_handle_recovery.py"
 from typing import Any
 from tremula import Client, ClientError
@@ -1175,8 +1175,8 @@ class QueryCache:
             self._handle = self._client.prepare_path(self._template)
             return self._client.get(self._handle, params=params)
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="prepared_handle_recovery.swift"
 import Foundation
 import Tremula
@@ -1209,8 +1209,8 @@ actor QueryCache {
     }
 }
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="QueryCache.java"
 import dev.tremula.TremulaClient;
 import dev.tremula.TremulaClientException;
@@ -1244,8 +1244,8 @@ final class QueryCache {
     }
 }
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="QueryCache.cs"
 using Tremula;
 
@@ -1268,8 +1268,8 @@ sealed class QueryCache(TremulaClient client, string template)
     }
 }
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="QueryCache.php"
 <?php
 
@@ -1304,7 +1304,7 @@ final class QueryCache
     }
 }
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 For the exact byte-level format of `"PI"` and `"PH"` payloads, see [Wire Protocol Specification — Paths](/reference/protocol/#paths).

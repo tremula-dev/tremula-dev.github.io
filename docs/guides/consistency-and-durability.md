@@ -15,8 +15,8 @@ Every mutating command accepts `consistency` (`opts["consistency"]`), overriding
 | `"replicated"` | Applied on the primary **and** every in-sync replica (or uploaded to the object store if no in-sync replica currently exists). | ~1 LAN RTT | Yes | No (until next async upload) |
 | `"durable"` *(default)* | Applied on the primary **and** persisted to the shared object store (coalesced across concurrent writers). | 1 object-store PUT | Yes | Yes |
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="write_consistency.cr"
 # Fast analytics counter: tolerate losing the last few milliseconds on a sudden crash
 cluster.incr("metrics.homepage.views", consistency: "eventual")
@@ -27,8 +27,8 @@ cluster.set("sessions.s1.prefs.theme", "dark", consistency: "replicated")
 # Checkout record: confirmed only after reaching the object store
 cluster.set("orders.o99.status", "paid", consistency: "durable")
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="write_consistency.rb"
 # Fast analytics counter: tolerate losing the last few milliseconds on a sudden crash
 cluster.incr("metrics.homepage.views", consistency: "eventual")
@@ -39,8 +39,8 @@ cluster.set("sessions.s1.prefs.theme", "dark", consistency: "replicated")
 # Checkout record: confirmed only after reaching the object store
 cluster.set("orders.o99.status", "paid", consistency: "durable")
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="write_consistency.ts"
 // Fast analytics counter: tolerate losing the last few milliseconds on a sudden crash
 await cluster.incr("metrics.homepage.views", 1, { consistency: "eventual" });
@@ -51,8 +51,8 @@ await cluster.set("sessions.s1.prefs.theme", "dark", { consistency: "replicated"
 // Checkout record: confirmed only after reaching the object store
 await cluster.set("orders.o99.status", "paid", { consistency: "durable" });
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="write_consistency.rs"
 use tremula::SetOptions;
 
@@ -79,8 +79,8 @@ cluster
     )
     .await?;
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="write_consistency.py"
 # Fast analytics counter: tolerate losing the last few milliseconds on a sudden crash
 cluster.incr("metrics.homepage.views", consistency="eventual")
@@ -91,8 +91,8 @@ cluster.set("sessions.s1.prefs.theme", "dark", consistency="replicated")
 # Checkout record: confirmed only after reaching the object store
 cluster.set("orders.o99.status", "paid", consistency="durable")
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="write_consistency.swift"
 // Fast analytics counter: tolerate losing the last few milliseconds on a sudden crash
 try await cluster.incr("metrics.homepage.views", consistency: "eventual")
@@ -103,8 +103,8 @@ try await cluster.set("sessions.s1.prefs.theme", value: "dark", consistency: "re
 // Checkout record: confirmed only after reaching the object store
 try await cluster.set("orders.o99.status", value: "paid", consistency: "durable")
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="WriteConsistency.java"
 import dev.tremula.SetOptions;
 
@@ -117,8 +117,8 @@ cluster.set("sessions.s1.prefs.theme", "dark", SetOptions.builder().consistency(
 // Checkout record: confirmed only after reaching the object store
 cluster.set("orders.o99.status", "paid", SetOptions.builder().consistency("durable").build());
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="WriteConsistency.cs"
 // Fast analytics counter: tolerate losing the last few milliseconds on a sudden crash
 await cluster.IncrAsync("metrics.homepage.views", consistency: "eventual");
@@ -129,8 +129,8 @@ await cluster.SetAsync("sessions.s1.prefs.theme", "dark", consistency: "replicat
 // Checkout record: confirmed only after reaching the object store
 await cluster.SetAsync("orders.o99.status", "paid", consistency: "durable");
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="write_consistency.php"
 <?php
 
@@ -143,12 +143,12 @@ $cluster->set('sessions.s1.prefs.theme', 'dark', consistency: 'replicated');
 // Checkout record: confirmed only after reaching the object store
 $cluster->set('orders.o99.status', 'paid', consistency: 'durable');
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
-:::note[Standalone vs. single-node cluster]
+<Note title="Standalone vs. single-node cluster">
 A pure standalone server (without `--store`) only accepts `"eventual"` (or omitted) write consistency; requesting `"replicated"` fails with `NOREPLICAS` and requesting `"durable"` fails with `NOSTORE`. On a **1-node cluster** started with `--store`, all three consistency levels work: `"replicated"` detects that no replica exists yet and confirms once flushed to the object store. Inside an atomic `batch`, set `consistency` on the outer `batch` call—not on individual nested operations.
-:::
+</Note>
 
 ## Read Consistency Levels
 
@@ -159,8 +159,8 @@ Every read command accepts `consistency`:
 | `"eventual"` *(default)* | Slot primary or any in-sync replica within ~1 second of the primary. | Scales read throughput across replicas. When using `ClusterClient`, reads to a slot you wrote within the last **1,500 ms** automatically route to the primary for read-your-writes consistency. |
 | `"primary"` | Slot primary only (verifying active majority permits). | Always reflects every previously confirmed write on that slot, even from other clients. |
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="read_consistency.cr"
 # Eventual read (may hit an in-sync replica)
 theme = cluster.get("sessions.s1.prefs.theme")
@@ -168,8 +168,8 @@ theme = cluster.get("sessions.s1.prefs.theme")
 # Primary read (always sees the latest confirmed write from any client)
 status = cluster.get("orders.o99.status", consistency: "primary")
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="read_consistency.rb"
 # Eventual read (may hit an in-sync replica)
 theme = cluster.get("sessions.s1.prefs.theme")
@@ -177,8 +177,8 @@ theme = cluster.get("sessions.s1.prefs.theme")
 # Primary read (always sees the latest confirmed write from any client)
 status = cluster.get("orders.o99.status", consistency: "primary")
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="read_consistency.ts"
 // Eventual read (may hit an in-sync replica)
 const theme = await cluster.get("sessions.s1.prefs.theme");
@@ -186,8 +186,8 @@ const theme = await cluster.get("sessions.s1.prefs.theme");
 // Primary read (always sees the latest confirmed write from any client)
 const status = await cluster.get("orders.o99.status", { consistency: "primary" });
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="read_consistency.rs"
 // Eventual read (may hit an in-sync replica)
 let theme = cluster.get("sessions.s1.prefs.theme").await?;
@@ -197,8 +197,8 @@ let status = cluster
     .get_with_consistency("orders.o99.status", Some("primary"))
     .await?;
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="read_consistency.py"
 # Eventual read (may hit an in-sync replica)
 theme = cluster.get("sessions.s1.prefs.theme")
@@ -206,8 +206,8 @@ theme = cluster.get("sessions.s1.prefs.theme")
 # Primary read (always sees the latest confirmed write from any client)
 status = cluster.get("orders.o99.status", consistency="primary")
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="read_consistency.swift"
 // Eventual read (may hit an in-sync replica)
 let theme = try await cluster.get("sessions.s1.prefs.theme")
@@ -215,8 +215,8 @@ let theme = try await cluster.get("sessions.s1.prefs.theme")
 // Primary read (always sees the latest confirmed write from any client)
 let status = try await cluster.get("orders.o99.status", consistency: "primary")
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="ReadConsistency.java"
 // Eventual read (may hit an in-sync replica)
 Object theme = cluster.get("sessions.s1.prefs.theme");
@@ -224,8 +224,8 @@ Object theme = cluster.get("sessions.s1.prefs.theme");
 // Primary read (always sees the latest confirmed write from any client)
 Object status = cluster.get("orders.o99.status", "primary");
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="ReadConsistency.cs"
 // Eventual read (may hit an in-sync replica)
 var theme = await cluster.GetAsync("sessions.s1.prefs.theme");
@@ -233,8 +233,8 @@ var theme = await cluster.GetAsync("sessions.s1.prefs.theme");
 // Primary read (always sees the latest confirmed write from any client)
 var status = await cluster.GetAsync("orders.o99.status", consistency: "primary");
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="read_consistency.php"
 <?php
 
@@ -244,8 +244,8 @@ $theme = $cluster->get('sessions.s1.prefs.theme');
 // Primary read (always sees the latest confirmed write from any client)
 $status = $cluster->get('orders.o99.status', consistency: 'primary');
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ## Idempotent Write Retries (`write_id`)
 

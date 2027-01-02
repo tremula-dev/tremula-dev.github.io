@@ -22,8 +22,8 @@ Concrete paths navigate directly to a single node:
 
 Every query below runs against this single seeded session document:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="seed_cart.cr"
 client.set(
   "sessions.s1",
@@ -43,8 +43,8 @@ client.set(
   },
 )
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="seed_cart.rb"
 client.set(
   "sessions.s1",
@@ -64,8 +64,8 @@ client.set(
   }
 )
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="seed_cart.ts"
 await client.set("sessions.s1", {
   user: {
@@ -82,8 +82,8 @@ await client.set("sessions.s1", {
   ],
 });
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="seed_cart.rs"
 client
     .set(
@@ -105,8 +105,8 @@ client
     )
     .await?;
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="seed_cart.py"
 client.set(
     "sessions.s1",
@@ -126,8 +126,8 @@ client.set(
     },
 )
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="seed_cart.swift"
 try await client.set("sessions.s1", value: [
     "user": [
@@ -144,8 +144,8 @@ try await client.set("sessions.s1", value: [
     ],
 ])
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="SeedCart.java"
 client.set(
     "sessions.s1",
@@ -165,8 +165,8 @@ client.set(
     )
 );
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="SeedCart.cs"
 await client.SetAsync("sessions.s1", new Dictionary<string, object?>
 {
@@ -190,8 +190,8 @@ await client.SetAsync("sessions.s1", new Dictionary<string, object?>
     },
 });
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="seed_cart.php"
 $client->set('sessions.s1', [
     'user' => [
@@ -208,8 +208,8 @@ $client->set('sessions.s1', [
     ],
 ]);
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ## Query Expressions with Inputs & Expected Outputs
 
@@ -227,8 +227,8 @@ $client->set('sessions.s1', [
 
 ### Running Each Query
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="run_queries.cr"
 # 1. Wildcard: collect all SKUs in the cart
 all_skus = client.get("sessions.s1.cart[*].sku")
@@ -252,8 +252,8 @@ summary = client.get("sessions.s1.{name: user.name, city: user.address.city, vie
 emails = client.get("sessions.s1..email")
 # => ["ada@example.com"]
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="run_queries.rb"
 # 1. Wildcard: collect all SKUs in the cart
 all_skus = client.get("sessions.s1.cart[*].sku")
@@ -277,8 +277,8 @@ summary = client.get("sessions.s1.{name: user.name, city: user.address.city, vie
 emails = client.get("sessions.s1..email")
 # => ["ada@example.com"]
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="run_queries.ts"
 // 1. Wildcard: collect all SKUs in the cart
 const allSkus = await client.get("sessions.s1.cart[*].sku");
@@ -302,8 +302,8 @@ const summary = await client.get("sessions.s1.{name: user.name, city: user.addre
 const emails = await client.get("sessions.s1..email");
 // => ["ada@example.com"]
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="run_queries.rs"
 // 1. Wildcard: collect all SKUs in the cart
 let all_skus = client.get("sessions.s1.cart[*].sku").await?;
@@ -331,8 +331,8 @@ let summary = client
 let emails = client.get("sessions.s1..email").await?;
 // => ["ada@example.com"]
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="run_queries.py"
 # 1. Wildcard: collect all SKUs in the cart
 all_skus = client.get("sessions.s1.cart[*].sku")
@@ -356,8 +356,8 @@ summary = client.get("sessions.s1.{name: user.name, city: user.address.city, vie
 emails = client.get("sessions.s1..email")
 # => ["ada@example.com"]
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="run_queries.swift"
 // 1. Wildcard: collect all SKUs in the cart
 let allSkus = try await client.get("sessions.s1.cart[*].sku")
@@ -381,8 +381,8 @@ let summary = try await client.get("sessions.s1.{name: user.name, city: user.add
 let emails = try await client.get("sessions.s1..email")
 // => ["ada@example.com"]
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="RunQueries.java"
 // 1. Wildcard: collect all SKUs in the cart
 Object allSkus = client.get("sessions.s1.cart[*].sku");
@@ -406,8 +406,8 @@ Object summary = client.get("sessions.s1.{name: user.name, city: user.address.ci
 Object emails = client.get("sessions.s1..email");
 // => [ada@example.com]
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="RunQueries.cs"
 // 1. Wildcard: collect all SKUs in the cart
 var allSkus = await client.GetAsync("sessions.s1.cart[*].sku");
@@ -431,8 +431,8 @@ var summary = await client.GetAsync("sessions.s1.{name: user.name, city: user.ad
 var emails = await client.GetAsync("sessions.s1..email");
 // => ["ada@example.com"]
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="run_queries.php"
 // 1. Wildcard: collect all SKUs in the cart
 $allSkus = $client->get('sessions.s1.cart[*].sku');
@@ -456,8 +456,8 @@ $summary = $client->get('sessions.s1.{name: user.name, city: user.address.city, 
 $emails = $client->get('sessions.s1..email');
 // => ['ada@example.com']
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ### Filter and Projection Rules
 
@@ -467,14 +467,14 @@ $emails = $client->get('sessions.s1..email');
 
 ## Safely Handling Untrusted User Input
 
-:::caution[Never interpolate untrusted strings into query paths]
+<Caution title="Never interpolate untrusted strings into query paths">
 Keys containing characters outside `[A-Za-z0-9_-]` (such as `.`, `[`, spaces, or email addresses) can be stored inside maps and returned by `get` or `children`, but cannot be addressed as bare dotted segments. Interpolating untrusted input directly into a path string risks syntax errors or unintended query traversal.
-:::
+</Caution>
 
 When a session ID, tenant key, or filter threshold comes from an HTTP request or external user, bind it as a **positional parameter (`$0`, `$1`, ...)** using a prepared path or compiled plan instead of string interpolation:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="parameterized_query.cr"
 # Compile or prepare the query template once with placeholders ($0, $1)
 handle = client.prepare_path("sessions.$0.cart[?(@.qty > $1)].sku")
@@ -485,8 +485,8 @@ min_qty = 1_i64
 skus = client.get(handle, params: [session_id, min_qty])
 # => ["pen-9", "mug-4"]
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="parameterized_query.rb"
 # Prepare the query template once with placeholders ($0, $1)
 handle = client.prepare_path("sessions.$0.cart[?(@.qty > $1)].sku")
@@ -497,8 +497,8 @@ min_qty = 1
 skus = client.get(handle, params: [session_id, min_qty])
 # => ["pen-9", "mug-4"]
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="parameterized_query.ts"
 // Prepare the query template once with placeholders ($0, $1)
 const handle = await client.preparePath("sessions.$0.cart[?(@.qty > $1)].sku");
@@ -509,8 +509,8 @@ const minQty = 1;
 const skus = await client.get(handle, { params: [sessionId, minQty] });
 // => ["pen-9", "mug-4"]
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="parameterized_query.rs"
 // Prepare the query template once with placeholders ($0, $1)
 let handle = client
@@ -531,8 +531,8 @@ let skus = client
     .await?;
 // => ["pen-9", "mug-4"]
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="parameterized_query.py"
 # Prepare the query template once with placeholders ($0, $1)
 handle = client.prepare_path("sessions.$0.cart[?(@.qty > $1)].sku")
@@ -543,8 +543,8 @@ min_qty = 1
 skus = client.get(handle, params=[session_id, min_qty])
 # => ["pen-9", "mug-4"]
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="parameterized_query.swift"
 // Prepare the query template once with placeholders ($0, $1)
 let handle = try await client.preparePath("sessions.$0.cart[?(@.qty > $1)].sku")
@@ -555,8 +555,8 @@ let minQty: Int64 = 1
 let skus = try await client.get(planBytes: handle, params: [.string(sessionId), .int(minQty)])
 // => ["pen-9", "mug-4"]
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="ParameterizedQuery.java"
 // Prepare the query template once with placeholders ($0, $1)
 byte[] handle = client.preparePath("sessions.$0.cart[?(@.qty > $1)].sku");
@@ -567,8 +567,8 @@ long minQty = 1L;
 Object skus = client.get(handle, List.of(sessionId, minQty));
 // => [pen-9, mug-4]
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="ParameterizedQuery.cs"
 // Prepare the query template once with placeholders ($0, $1)
 byte[] handle = await client.PreparePathAsync("sessions.$0.cart[?(@.qty > $1)].sku");
@@ -579,8 +579,8 @@ var minQty = 1L;
 var skus = await client.GetAsync(handle, @params: new object?[] { sessionId, minQty });
 // => ["pen-9", "mug-4"]
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="parameterized_query.php"
 // Prepare the query template once with placeholders ($0, $1)
 $handle = $client->preparePath('sessions.$0.cart[?(@.qty > $1)].sku');
@@ -591,8 +591,8 @@ $minQty = 1;
 $skus = $client->get($handle, params: [$sessionId, $minQty]);
 // => ['pen-9', 'mug-4']
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 Parameter values (strings, 64-bit integers, floats, booleans, or `null`) are bound as data—never parsed as path syntax.
 

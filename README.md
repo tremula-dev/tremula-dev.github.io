@@ -10,7 +10,7 @@ It is made with [Doctopus](https://github.com/Qard/doctopus), so it's a Crystal 
 - **The Crystal API** comes from the doc comments of [tremula-crystal](https://github.com/tremula-dev/tremula-crystal). To change it, change those.
 - **The sidebar and everything else about the site** is in `site.cr`, the home page in `src/layouts.cr` and `src/session.cr`, and colors in `src/theme.cr`.
 
-Examples in several languages are tabs, which all switch together. Start commands for `tremula shell` with `>` or `tremula>` in a block of the language `tremula-shell`.
+Examples in several languages are in `<Tabs sync="lang">`, which all switch together. Start commands for `tremula shell` with `>` or `tremula>` in a block of the language `tremula-shell`.
 
 `shard.lock` says which versions are documented. Every day a workflow looks for new ones, runs all checks with them, publishes the site and commits the file.
 

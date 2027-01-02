@@ -32,8 +32,8 @@ Because any node can also set its own TTL, a path's **effective remaining lifeti
 
 The example below creates a parent session with a 30-minute sliding idle TTL first, then adds a short-lived 5-minute OTP code beneath it:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="cascading_ttl.cr"
 # 1. Create the parent session first with a 30-minute sliding idle TTL
 client.set(
@@ -58,8 +58,8 @@ client.incr("sessions.s1.views")
 client.expire("sessions.s1", ttl_ms: 60_000_i64)
 otp_capped = client.pttl("sessions.s1.otp") # => <= 60_000 ms (capped by parent!)
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="cascading_ttl.rb"
 # 1. Create the parent session first with a 30-minute sliding idle TTL
 client.set(
@@ -84,8 +84,8 @@ client.incr("sessions.s1.views")
 client.expire("sessions.s1", ttl_ms: 60_000)
 otp_capped = client.pttl("sessions.s1.otp") # => <= 60_000 ms (capped by parent!)
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="cascading_ttl.ts"
 // 1. Create the parent session first with a 30-minute sliding idle TTL
 await client.set(
@@ -110,8 +110,8 @@ await client.incr("sessions.s1.views");
 await client.expire("sessions.s1", { ttlMs: 60_000 });
 const otpCapped = await client.pttl("sessions.s1.otp"); // <= 60_000 ms (capped by parent!)
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="cascading_ttl.rs"
 // 1. Create the parent session first with a 30-minute sliding idle TTL
 client
@@ -146,8 +146,8 @@ client
     .await?;
 let otp_capped = client.pttl("sessions.s1.otp").await?; // <= 60_000 ms (capped by parent!)
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="cascading_ttl.py"
 # 1. Create the parent session first with a 30-minute sliding idle TTL
 client.set(
@@ -172,8 +172,8 @@ client.incr("sessions.s1.views")
 client.expire("sessions.s1", ttl_ms=60_000)
 otp_capped = client.pttl("sessions.s1.otp")  # <= 60_000 ms (capped by parent!)
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="cascading_ttl.swift"
 // 1. Create the parent session first with a 30-minute sliding idle TTL
 try await client.set(
@@ -198,8 +198,8 @@ try await client.incr("sessions.s1.views")
 try await client.expire("sessions.s1", ttlMs: 60_000)
 let otpCapped = try await client.pttl("sessions.s1.otp") // <= 60_000 ms (capped by parent!)
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="CascadingTtl.java"
 // 1. Create the parent session first with a 30-minute sliding idle TTL
 client.set(
@@ -228,8 +228,8 @@ client.incr("sessions.s1.views");
 client.expire("sessions.s1", 60_000L);
 long otpCapped = client.pttl("sessions.s1.otp"); // <= 60_000 ms (capped by parent!)
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="CascadingTtl.cs"
 // 1. Create the parent session first with a 30-minute sliding idle TTL
 await client.SetAsync(
@@ -253,8 +253,8 @@ await client.IncrAsync("sessions.s1.views");
 await client.ExpireAsync("sessions.s1", ttlMs: 60_000);
 long otpCapped = await client.PttlAsync("sessions.s1.otp"); // <= 60_000 ms (capped by parent!)
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="cascading_ttl.php"
 // 1. Create the parent session first with a 30-minute sliding idle TTL
 $client->set(
@@ -279,8 +279,8 @@ $client->incr('sessions.s1.views');
 $client->expire('sessions.s1', ttlMs: 60_000);
 $otpCapped = $client->pttl('sessions.s1.otp'); // <= 60_000 ms (capped by parent!)
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ### `pttl` and `persist` Semantics
 
@@ -311,8 +311,8 @@ When a write would push usage over `max_memory`, Tremula applies the configured 
 
 Eviction always removes an **entire ownership root** at once—never a random leaf field inside a session or cart. That guarantees your application never observes a half-evicted object (for instance, a session whose `user` disappeared while its `cart` remained).
 
-:::tip[Pair eviction with `shard_depth`]
+<Tip title="Pair eviction with `shard_depth`">
 If you enable `allkeys-lru` or `volatile-ttl` for a namespace like `sessions`, set `--shard-depth=sessions=2` so Tremula evicts individual sessions (`sessions.s42`) rather than the entire `sessions` namespace. See [Designing Your Tree](/guides/designing-your-tree/).
-:::
+</Tip>
 
 Evicted roots are permanently deleted (not re-fetched from the object store) and emit `watch` notifications with `op: "expired"`. For container RAM headroom relative to `--max-memory`, see [Sizing in the Operations Runbook](/guides/operations/#sizing).

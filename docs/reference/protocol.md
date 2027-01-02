@@ -9,7 +9,7 @@ the operation tables and the test vectors below against the implementation.
 
 "Must" marks a requirement. Multi-byte integers in the header are big-endian.
 
-:::tip[SDK Implementer's Reading Path]
+<Tip title="SDK Implementer's Reading Path">
 Building a client library in Go, Rust, TypeScript, Python, or Ruby? Read the sections in this order to get a working client quickly:
 1. [Transport](#transport) & [Frames](#frames) — 8-byte binary header and payload limits.
 2. [Payloads](#payloads) & [Connecting](#connecting) — restricted CBOR profile, `ping`, `hello`, and `auth`.
@@ -19,7 +19,7 @@ Building a client library in Go, Rust, TypeScript, Python, or Ruby? Read the sec
 6. [Subscriptions](#subscriptions) — `Push` frames and `END_OF_STREAM` handling.
 7. [Paths](#paths) *(optional optimization)* — Binary Path IR (`"PI"`) and prepared handles (`"PH"`).
 8. [Cluster](#cluster) & [Write ids](#write-ids) *(for topology-aware cluster clients)* — you can safely skip [Between nodes](#between-nodes), which documents cluster-internal peer-to-peer commands only.
-:::
+</Tip>
 
 ## Transport
 
@@ -550,9 +550,9 @@ answered, with the same `write_id`s.
 
 #### Between nodes
 
-:::note[Cluster-internal only]
+<Note title="Cluster-internal only">
 The commands in this subsection are sent strictly between cluster nodes (requiring peer authentication) and are **not** needed when implementing a client SDK.
-:::
+</Note>
 
 The rest is for nodes only, and is not a stable interface. It may change with the format of the cluster
 (see [Versions](#versions)). Nodes authenticate with a secret from a file, or by default with one that they

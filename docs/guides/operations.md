@@ -40,9 +40,9 @@ helm test cache
 
 If your pod service account already has bucket permissions (for example via IRSA or Workload Identity on `serviceAccount.annotations`), `store.existingSecret` is not required.
 
-:::caution[Required object-store primitive]
+<Caution title="Required object-store primitive">
 The object store **must** support atomic create-if-absent (`If-None-Match: *`). Amazon S3, Google Cloud Storage, and Azure Blob Storage all support it; some S3-compatible servers do not. A cluster cannot operate safely without it.
-:::
+</Caution>
 
 ### Helm Chart Defaults
 
@@ -125,9 +125,9 @@ tremula restore --from=s3://backups/cache --store=s3://bucket/cache-2
 # tremula restore --from=s3://backups/cache --store=s3://bucket/cache-2 --at=2026-01-31T12:00:00Z
 ```
 
-:::caution[Verify the restore before deleting old journal PVCs]
+<Caution title="Verify the restore before deleting old journal PVCs">
 Never let nodes on the old store and nodes on the new store serve clients simultaneously, and **always verify the restored store succeeded before deleting old journal PVCs**:
-:::
+</Caution>
 
 ```bash
 # 3. Scale down old pods cleanly

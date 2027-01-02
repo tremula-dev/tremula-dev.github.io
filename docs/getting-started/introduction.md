@@ -39,9 +39,9 @@ Tremula eliminates that trade-off by replacing the flat top-level keyspace with 
 
 ## Project Status & Client SDKs
 
-:::note[Prerelease (`0.1.0`)]
+<Note title="Prerelease (`0.1.0`)">
 Tremula is currently in active prerelease (`0.1.0`). Core storage, clustering, durability, security, and operational tooling are implemented and tested, while the ecosystem is still growing.
-:::
+</Note>
 
 - **Official client SDKs:** Full-featured `Client` and `ClusterClient` libraries are available for [Crystal](https://github.com/tremula-dev/tremula-crystal), [Ruby](https://github.com/tremula-dev/tremula-ruby), [Node.js / TypeScript](https://github.com/tremula-dev/tremula-node), [Rust](https://github.com/tremula-dev/tremula-rust), [Python](https://github.com/tremula-dev/tremula-python), [Swift](https://github.com/tremula-dev/tremula-swift), [Java](https://github.com/tremula-dev/tremula-java), [.NET](https://github.com/tremula-dev/tremula-dotnet), and [PHP](https://github.com/tremula-dev/tremula-php). See [Clients, Shell & Prepared Paths](/guides/clients/).
 - **Other languages:** The binary wire protocol is small, self-contained (8-byte framing + restricted CBOR payloads), and backed by hex test vectors in the [Wire Protocol Specification](/reference/protocol/) so clients in Go or other languages can be implemented directly from the spec.

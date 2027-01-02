@@ -13,16 +13,16 @@ Tremula pushes real-time events over the **same TCP, TLS, or Unix connection** y
 | **`watch`** | Mutations and expirations at, below, or above a path (default `.`) | **No** — `watch` does **not** store history; only changes occurring after subscribing are pushed | `{"kind" => "watch", "event" => "change", "op", "path", "value"?}` | Re-subscribe and fetch fresh state with `get` to resynchronize. |
 | **`live_query`** | Re-evaluated result of any query expression | **Initial snapshot** — immediately sends an `"initial"` event, then pushes `"update"` only when the result changes | `{"kind" => "live_query", "event" => "initial" \| "update", "path", "value"}` | Re-subscribe; the server immediately pushes a fresh `"initial"` snapshot. |
 
-:::note[Subscriptions in a cluster]
+<Note title="Subscriptions in a cluster">
 Open subscriptions with a standalone `Client` connected to **any** cluster node. If the target path belongs to another node—or spans multiple slots (like `watch(".")` or a multi-slot `live_query`)—the connected node transparently relays or fans out across all owning primaries and merges events onto your connection.
-:::
+</Note>
 
 ## Following Streams (`stream.follow`)
 
 `stream.follow` replays historical entries strictly after `after` and then streams new entries live without gaps or duplicates:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="follow_stream.cr"
 sub = client.stream_follow("jobs.events", after: "$")
 
@@ -39,8 +39,8 @@ end
 
 client.unsubscribe(sub)
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="follow_stream.rb"
 sub = client.stream_follow("jobs.events", after: "$")
 
@@ -56,8 +56,8 @@ end
 
 client.unsubscribe(sub)
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="follow_stream.ts"
 const sub = await client.streamFollow("jobs.events", "$");
 
@@ -72,8 +72,8 @@ if (event && event.event === "entry") {
 
 await sub.unsubscribe();
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="follow_stream.rs"
 use std::time::Duration;
 use tremula::{tremula_map, StreamAddOptions};
@@ -100,8 +100,8 @@ if let Some(raw) = sub.recv_timeout(Duration::from_secs(2)).await {
 
 client.unsubscribe(&mut sub).await?;
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="follow_stream.py"
 sub = client.stream_follow("jobs.events", after="$")
 
@@ -115,8 +115,8 @@ if event and event.get("event") == "entry":
 
 client.unsubscribe(sub)
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="follow_stream.swift"
 let sub = try await client.streamFollow("jobs.events", after: "$")
 
@@ -133,8 +133,8 @@ if let event = await sub.next(timeout: .seconds(2)),
 
 try await client.unsubscribe(sub)
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="FollowStream.java"
 import dev.tremula.TremulaSubscription;
 import java.time.Duration;
@@ -151,8 +151,8 @@ try (TremulaSubscription sub = client.streamFollow("jobs.events", "$")) {
     }
 }
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="FollowStream.cs"
 var sub = await client.StreamFollowAsync("jobs.events", after: "$");
 
@@ -172,8 +172,8 @@ if (await sub.ReceiveAsync(TimeSpan.FromSeconds(2)) is Dictionary<string, object
 
 await client.UnsubscribeAsync(sub);
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="follow_stream.php"
 $sub = $client->streamFollow('jobs.events', after: '$');
 
@@ -188,8 +188,8 @@ if (is_array($event) && ($event['event'] ?? null) === 'entry') {
 
 $client->unsubscribe($sub);
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 To resume after a reconnect without missing events, save each `event["id"]` you process and pass it back as `after: last_id`.
 
@@ -197,8 +197,8 @@ To resume after a reconnect without missing events, save each `event["id"]` you 
 
 `watch` emits a `"change"` event whenever any node at, below, or above the watched path is mutated or expires (`op: "set"`, `"incr"`, `"del"`, `"expired"`, etc.). Remember that `watch` does **not** buffer past history—subscribe before making changes or fetch a baseline snapshot right after subscribing:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="watch_subtree.cr"
 sub = client.watch("sessions.s42")
 
@@ -213,8 +213,8 @@ end
 
 client.unsubscribe(sub)
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="watch_subtree.rb"
 sub = client.watch("sessions.s42")
 
@@ -228,8 +228,8 @@ end
 
 client.unsubscribe(sub)
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="watch_subtree.ts"
 const sub = await client.watch("sessions.s42");
 
@@ -244,8 +244,8 @@ for (let i = 0; i < 2; i++) {
 
 await sub.unsubscribe();
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="watch_subtree.rs"
 use std::time::Duration;
 
@@ -270,8 +270,8 @@ for _ in 0..2 {
 
 client.unsubscribe(&mut sub).await?;
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="watch_subtree.py"
 sub = client.watch("sessions.s42")
 
@@ -286,8 +286,8 @@ for _ in range(2):
 
 client.unsubscribe(sub)
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="watch_subtree.swift"
 let sub = try await client.watch("sessions.s42")
 
@@ -301,8 +301,8 @@ for _ in 0..<2 {
 
 try await client.unsubscribe(sub)
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="WatchSubtree.java"
 import dev.tremula.TremulaSubscription;
 import java.time.Duration;
@@ -319,8 +319,8 @@ try (TremulaSubscription sub = client.watch("sessions.s42")) {
     }
 }
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="WatchSubtree.cs"
 var sub = await client.WatchAsync("sessions.s42");
 
@@ -336,8 +336,8 @@ for (int i = 0; i < 2; i++)
 
 await client.UnsubscribeAsync(sub);
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="watch_subtree.php"
 $sub = $client->watch('sessions.s42');
 
@@ -354,8 +354,8 @@ for ($i = 0; $i < 2; $i++) {
 
 $client->unsubscribe($sub);
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 Deleting, overwriting, flushing, or expiring an **ancestor** of a watched path also emits a `change` event (and closes any `stream.follow` beneath the removed subtree).
 
@@ -363,8 +363,8 @@ Deleting, overwriting, flushing, or expiring an **ancestor** of a watched path a
 
 `live_query` tracks any read query expression—including wildcards, slices, filters, and projections. Tremula derives the watched subtree automatically from the leading keys of `query_path`, immediately pushes an `"initial"` snapshot, and re-evaluates the query whenever relevant data changes—emitting `"update"` **only when `event["value"]` actually changes**:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="live_query.cr"
 client.set(
   "sessions.s42.cart",
@@ -390,8 +390,8 @@ end
 
 client.unsubscribe(sub)
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="live_query.rb"
 client.set(
   "sessions.s42.cart",
@@ -416,8 +416,8 @@ end
 
 client.unsubscribe(sub)
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="live_query.ts"
 await client.set("sessions.s42.cart", [
   { sku: "book-1", qty: 1 },
@@ -440,8 +440,8 @@ if (update) {
 
 await sub.unsubscribe();
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="live_query.rs"
 use std::time::Duration;
 use tremula::{tremula_map, Value};
@@ -475,8 +475,8 @@ if let Some(raw) = sub.recv_timeout(Duration::from_secs(2)).await {
 
 client.unsubscribe(&mut sub).await?;
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="live_query.py"
 client.set(
     "sessions.s42.cart",
@@ -502,8 +502,8 @@ if update is not None:
 
 client.unsubscribe(sub)
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="live_query.swift"
 try await client.set("sessions.s42.cart", value: [
     ["sku": "book-1", "qty": 1],
@@ -526,8 +526,8 @@ if let update = await sub.next(timeout: .seconds(2)) {
 
 try await client.unsubscribe(sub)
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="LiveQuery.java"
 import dev.tremula.TremulaSubscription;
 import java.time.Duration;
@@ -554,8 +554,8 @@ try (TremulaSubscription sub = client.liveQuery("sessions.s42.cart[?(@.qty > 1)]
     }
 }
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="LiveQuery.cs"
 await client.SetAsync("sessions.s42.cart", new List<object?>
 {
@@ -579,8 +579,8 @@ if (await sub.ReceiveAsync(TimeSpan.FromSeconds(2)) is Dictionary<string, object
 
 await client.UnsubscribeAsync(sub);
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="live_query.php"
 $client->set('sessions.s42.cart', [
     ['sku' => 'book-1', 'qty' => 1],
@@ -603,8 +603,8 @@ if (is_array($update)) {
 
 $client->unsubscribe($sub);
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ## Handling Backpressure & Closed Subscriptions
 
@@ -614,8 +614,8 @@ Writers **never block** waiting for slow subscribers. Both the server (default q
 - On the client side, if the local subscription buffer fills, the subscription's lagged flag becomes `true` and receiving ends once closed.
 - Always check the lagged flag (and handle `"event" => "closed"`) in long-running listener loops so you can reconnect and resync cleanly:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="subscription_loop.cr"
 def consume(client : Tremula::Client, path : String)
   sub = client.watch(path, buffer_size: 256)
@@ -630,8 +630,8 @@ def consume(client : Tremula::Client, path : String)
   puts "Client lagged — resync state before re-subscribing" if sub.lagged?
 end
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="subscription_loop.rb"
 def consume(client, path)
   sub = client.watch(path, buffer_size: 256)
@@ -645,8 +645,8 @@ def consume(client, path)
   puts "Client lagged — resync state before re-subscribing" if sub.lagged?
 end
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="subscription_loop.ts"
 import type { Client } from "@tremula/client";
 
@@ -664,8 +664,8 @@ async function consume(client: Client, path: string): Promise<void> {
   }
 }
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="subscription_loop.rs"
 use tremula::Client;
 
@@ -690,8 +690,8 @@ async fn consume(client: &Client, path: &str) -> tremula::Result<()> {
     Ok(())
 }
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="subscription_loop.py"
 from tremula import Client
 
@@ -705,8 +705,8 @@ def consume(client: Client, path: str) -> None:
     if sub.lagged:
         print("Client lagged — resync state before re-subscribing")
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="subscription_loop.swift"
 func consume(client: TremulaClient, path: String) async throws {
     let sub = try await client.watch(path, bufferSize: 256)
@@ -722,8 +722,8 @@ func consume(client: TremulaClient, path: String) async throws {
     }
 }
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="SubscriptionLoop.java"
 import dev.tremula.TremulaClient;
 import dev.tremula.TremulaSubscription;
@@ -747,8 +747,8 @@ static void consume(TremulaClient client, String path) {
     }
 }
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="SubscriptionLoop.cs"
 async Task ConsumeAsync(TremulaClient client, string path, CancellationToken ct = default)
 {
@@ -769,8 +769,8 @@ async Task ConsumeAsync(TremulaClient client, string path, CancellationToken ct 
         Console.WriteLine("Client lagged — resync state before re-subscribing");
 }
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="subscription_loop.php"
 use Tremula\Client;
 
@@ -791,8 +791,8 @@ function consume(Client $client, string $path): void
     }
 }
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ## Next Steps
 

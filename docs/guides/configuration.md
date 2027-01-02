@@ -82,9 +82,9 @@ peer_tls: true
 
 ### Sharding and Cluster Creation
 
-:::note[Manifest-pinned settings]
+<Note title="Manifest-pinned settings">
 `--slots`, `--default-depth`, `--shard-depth`, `--lease-ttl`, and `--failover-timeout` are written into the cluster manifest when the first node initializes a new object store. Subsequent nodes inherit the manifest's values automatically.
-:::
+</Note>
 
 | CLI Flag | YAML Key | Default | Values | Description |
 |---|---|---|---|---|

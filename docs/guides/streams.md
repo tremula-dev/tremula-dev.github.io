@@ -11,8 +11,8 @@ Each entry receives a strictly monotonic ID formatted as `<timestamp_ms>-<seq>` 
 
 Pass `max_len` (maximum entry count) and/or `max_age_ms` (maximum entry age in milliseconds) on `stream.add` to bound memory automatically on every append, or trim on demand with `stream.trim`:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="streams_append.cr"
 # Append structured payloads while capping the stream to the latest 10,000 entries
 id1 = client.stream_add(
@@ -33,8 +33,8 @@ removed = client.call(
   opts: Hash(String, Tremula::Value){"max_age_ms" => 86_400_000_i64},
 )
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="streams_append.rb"
 # Append structured payloads while capping the stream to the latest 10,000 entries
 id1 = client.stream_add(
@@ -51,8 +51,8 @@ id2 = client.stream_add(
 # Trim explicitly by count or age (e.g. drop entries older than 24 hours)
 removed = client.stream_trim("jobs.orders", max_age_ms: 86_400_000)
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="streams_append.ts"
 // Append structured payloads while capping the stream to the latest 10,000 entries
 const id1 = await client.streamAdd(
@@ -69,8 +69,8 @@ const id2 = await client.streamAdd(
 // Trim explicitly by count or age (e.g. drop entries older than 24 hours)
 const removed = await client.streamTrim("jobs.orders", { maxAgeMs: 86_400_000 });
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="streams_append.rs"
 use tremula::{tremula_map, StreamAddOptions};
 
@@ -95,8 +95,8 @@ let removed = client
     .stream_trim("jobs.orders", None, Some(86_400_000))
     .await?;
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="streams_append.py"
 # Append structured payloads while capping the stream to the latest 10,000 entries
 id1 = client.stream_add(
@@ -113,8 +113,8 @@ id2 = client.stream_add(
 # Trim explicitly by count or age (e.g. drop entries older than 24 hours)
 removed = client.stream_trim("jobs.orders", max_age_ms=86_400_000)
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="streams_append.swift"
 // Append structured payloads while capping the stream to the latest 10,000 entries
 let id1 = try await client.streamAdd(
@@ -131,8 +131,8 @@ let id2 = try await client.streamAdd(
 // Trim explicitly by count or age (e.g. drop entries older than 24 hours)
 let removed = try await client.streamTrim("jobs.orders", maxAgeMs: 86_400_000)
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="StreamsAppend.java"
 // Append structured payloads while capping the stream to the latest 10,000 entries
 String id1 = client.streamAdd(
@@ -149,8 +149,8 @@ String id2 = client.streamAdd(
 // Trim explicitly by count or age (e.g. drop entries older than 24 hours)
 long removed = client.streamTrim("jobs.orders", null, 86_400_000L);
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="StreamsAppend.cs"
 // Append structured payloads while capping the stream to the latest 10,000 entries
 var id1 = await client.StreamAddAsync(
@@ -165,8 +165,8 @@ var id2 = await client.StreamAddAsync(
 // Trim explicitly by count or age (e.g. drop entries older than 24 hours)
 var removed = await client.StreamTrimAsync("jobs.orders", maxAgeMs: 86_400_000);
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="streams_append.php"
 // Append structured payloads while capping the stream to the latest 10,000 entries
 $id1 = $client->streamAdd(
@@ -183,15 +183,15 @@ $id2 = $client->streamAdd(
 // Trim explicitly by count or age (e.g. drop entries older than 24 hours)
 $removed = $client->streamTrim('jobs.orders', maxAgeMs: 86_400_000);
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ## Scanning Ranges
 
 Read entries inclusively between any two ID bounds (`"-"` is the earliest entry, `"+"` is the latest):
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="streams_range.cr"
 # Read up to 50 entries from the beginning
 entries = client.stream_range("jobs.orders", start: "-", stop: "+", count: 50_i64)
@@ -202,8 +202,8 @@ end
 
 count = client.stream_len("jobs.orders")
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="streams_range.rb"
 # Read up to 50 entries from the beginning
 entries = client.stream_range("jobs.orders", start: "-", stop: "+", count: 50)
@@ -213,8 +213,8 @@ end
 
 count = client.stream_len("jobs.orders")
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="streams_range.ts"
 // Read up to 50 entries from the beginning
 const entries = await client.streamRange("jobs.orders", {
@@ -228,8 +228,8 @@ for (const entry of entries) {
 
 const count = await client.streamLen("jobs.orders");
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="streams_range.rs"
 // Read up to 50 entries from the beginning
 let entries = client.stream_range("jobs.orders", "-", "+", Some(50)).await?;
@@ -241,8 +241,8 @@ for raw in &entries {
 
 let count = client.stream_len("jobs.orders").await?;
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="streams_range.py"
 # Read up to 50 entries from the beginning
 entries = client.stream_range("jobs.orders", start="-", stop="+", count=50)
@@ -251,8 +251,8 @@ for entry in entries:
 
 count = client.stream_len("jobs.orders")
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="streams_range.swift"
 // Read up to 50 entries from the beginning
 let entries = try await client.streamRange("jobs.orders", start: "-", stop: "+", count: 50)
@@ -264,8 +264,8 @@ for entry in entries {
 
 let count = try await client.streamLen("jobs.orders")
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="StreamsRange.java"
 // Read up to 50 entries from the beginning
 List<Object> entries = client.streamRange("jobs.orders", "-", "+", 50L);
@@ -277,8 +277,8 @@ for (Object raw : entries) {
 
 long count = client.streamLen("jobs.orders");
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="StreamsRange.cs"
 // Read up to 50 entries from the beginning
 var entries = await client.StreamRangeAsync("jobs.orders", start: "-", stop: "+", count: 50);
@@ -290,8 +290,8 @@ foreach (var raw in entries)
 
 var count = await client.StreamLenAsync("jobs.orders");
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="streams_range.php"
 // Read up to 50 entries from the beginning
 $entries = $client->streamRange('jobs.orders', start: '-', stop: '+', count: 50);
@@ -301,8 +301,8 @@ foreach ($entries as $entry) {
 
 $count = $client->streamLen('jobs.orders');
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 For real-time push delivery with gapless replay from a saved ID, see [`stream.follow` in Live Subscriptions](/guides/subscriptions/#following-streams-streamfollow).
 
@@ -317,8 +317,8 @@ When multiple worker processes should split a stream's entries so each job is pr
 2. **`stream.group.read`** delivers the next `count` undelivered entries to `consumer`, advances the group cursor, and records each entry in the group's **Pending Entries List (PEL)** until acknowledged.
 3. **`stream.group.ack`** removes completed IDs from the PEL.
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="streams_consumer_group.cr"
 # Create a consumer group starting from the beginning of the stream
 client.stream_group_create("jobs.orders", "billing-workers", start: "0-0")
@@ -341,8 +341,8 @@ unless processed_ids.empty?
   puts "Acknowledged #{acked} entries"
 end
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="streams_consumer_group.rb"
 # Create a consumer group starting from the beginning of the stream
 client.stream_group_create("jobs.orders", "billing-workers", start: "0-0")
@@ -364,8 +364,8 @@ unless processed_ids.empty?
   puts "Acknowledged #{acked} entries"
 end
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="streams_consumer_group.ts"
 // Create a consumer group starting from the beginning of the stream
 await client.streamGroupCreate("jobs.orders", "billing-workers", { start: "0-0" });
@@ -388,8 +388,8 @@ if (processedIds.length > 0) {
   console.log(`Acknowledged ${acked} entries`);
 }
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="streams_consumer_group.rs"
 // Create a consumer group starting from the beginning of the stream
 client
@@ -419,8 +419,8 @@ if !processed_ids.is_empty() {
     println!("Acknowledged {acked} entries");
 }
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="streams_consumer_group.py"
 # Create a consumer group starting from the beginning of the stream
 client.stream_group_create("jobs.orders", "billing-workers", start="0-0")
@@ -439,8 +439,8 @@ if processed_ids:
     acked = client.stream_group_ack("jobs.orders", "billing-workers", processed_ids)
     print(f"Acknowledged {acked} entries")
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="streams_consumer_group.swift"
 // Create a consumer group starting from the beginning of the stream
 try await client.streamGroupCreate("jobs.orders", group: "billing-workers", start: "0-0")
@@ -471,8 +471,8 @@ if !processedIds.isEmpty {
     print("Acknowledged \(acked) entries")
 }
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="StreamsConsumerGroup.java"
 // Create a consumer group starting from the beginning of the stream
 client.streamGroupCreate("jobs.orders", "billing-workers", "0-0", true);
@@ -495,8 +495,8 @@ if (!processedIds.isEmpty()) {
     System.out.println("Acknowledged " + acked + " entries");
 }
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="StreamsConsumerGroup.cs"
 // Create a consumer group starting from the beginning of the stream
 await client.StreamGroupCreateAsync("jobs.orders", "billing-workers", start: "0-0");
@@ -520,8 +520,8 @@ if (processedIds.Count > 0)
     Console.WriteLine($"Acknowledged {acked} entries");
 }
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="streams_consumer_group.php"
 // Create a consumer group starting from the beginning of the stream
 $client->streamGroupCreate('jobs.orders', 'billing-workers', start: '0-0');
@@ -542,8 +542,8 @@ if ($processedIds !== []) {
     echo "Acknowledged {$acked} entries\n";
 }
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ## What Happens When a Worker Dies?
 
@@ -551,8 +551,8 @@ If `worker-a` crashes after calling `stream.group.read` but **before** calling `
 
 Each PEL entry records `id`, `consumer`, `delivered_at` (UTC timestamp), and `deliveries` (integer). Because Tremula does not yet expose an automatic claim/re-delivery command, a supervisor or recovery loop should periodically inspect `stream.group.pending`, look for entries whose `delivered_at` is older than your visibility timeout, fetch the original payload by ID with `stream.range`, reprocess (or re-enqueue) it, and acknowledge the old ID once handled:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="streams_recover_pending.cr"
 cutoff = Time.utc - 60.seconds
 
@@ -580,8 +580,8 @@ end
 
 client.stream_group_ack("jobs.orders", "billing-workers", stale_ids) unless stale_ids.empty?
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="streams_recover_pending.rb"
 cutoff = Time.now.utc - 60
 
@@ -603,8 +603,8 @@ end
 
 client.stream_group_ack("jobs.orders", "billing-workers", stale_ids) unless stale_ids.empty?
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="streams_recover_pending.ts"
 const cutoff = new Date(Date.now() - 60_000);
 
@@ -633,8 +633,8 @@ if (staleIds.length > 0) {
   await client.streamGroupAck("jobs.orders", "billing-workers", staleIds);
 }
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="streams_recover_pending.rs"
 use std::time::{SystemTime, UNIX_EPOCH};
 use tremula::Value;
@@ -681,8 +681,8 @@ if !stale_ids.is_empty() {
         .await?;
 }
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="streams_recover_pending.py"
 from datetime import datetime, timedelta, timezone
 
@@ -706,8 +706,8 @@ for item in pending:
 if stale_ids:
     client.stream_group_ack("jobs.orders", "billing-workers", stale_ids)
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="streams_recover_pending.swift"
 import Foundation
 
@@ -740,8 +740,8 @@ if !staleIds.isEmpty {
     try await client.streamGroupAck("jobs.orders", group: "billing-workers", ids: staleIds)
 }
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="StreamsRecoverPending.java"
 import java.time.Instant;
 import java.util.ArrayList;
@@ -775,8 +775,8 @@ if (!staleIds.isEmpty()) {
     client.streamGroupAck("jobs.orders", "billing-workers", staleIds);
 }
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="StreamsRecoverPending.cs"
 var cutoff = DateTimeOffset.UtcNow.AddSeconds(-60);
 
@@ -806,8 +806,8 @@ if (staleIds.Count > 0)
     await client.StreamGroupAckAsync("jobs.orders", "billing-workers", staleIds);
 }
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="streams_recover_pending.php"
 $cutoff = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->modify('-60 seconds');
 
@@ -835,12 +835,12 @@ if ($staleIds !== []) {
     $client->streamGroupAck('jobs.orders', 'billing-workers', $staleIds);
 }
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
-:::tip[Retention vs. pending entries]
+<Tip title="Retention vs. pending entries">
 If `max_len` or `max_age_ms` trims an entry from the stream before a crashed worker's pending entry is recovered, `stream.range` for that ID will return an empty array—so keep your retention window comfortably larger than your pending-recovery interval, and always acknowledge stale IDs after recovery (or after logging them as expired) so the PEL stays bounded.
-:::
+</Tip>
 
 ## Next Steps
 

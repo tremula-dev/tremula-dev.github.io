@@ -32,9 +32,9 @@ Start a standalone in-memory server on the default port `7420`:
 
 Leave this terminal running and open a second terminal for the shell.
 
-:::tip[Planning to add more nodes later?]
+<Tip title="Planning to add more nodes later?">
 Running without `--store` keeps everything in memory in one process and cannot live-expand into a cluster later. To start with a single node that can scale seamlessly to 2, 3, or more nodes with zero downtime, pass `--store=...` from the start—see [Starting Small & Scaling Up](/guides/clustering/#starting-small--scaling-up).
-:::
+</Tip>
 
 ## 3. Explore with `tremula shell`
 

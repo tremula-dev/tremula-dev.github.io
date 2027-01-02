@@ -19,8 +19,8 @@ By default, Tremula addresses data by path (`sessions.s42.user.email`). When you
 
 An index targets all **direct children** of a `prefix` (such as `sessions.s1`, `sessions.s2`, ...) and indexes the value found at a relative `field` path beneath each child (such as `user.email`):
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="secondary_index.cr"
 # 1. Create the index (automatically backfills existing entities under `sessions`)
 client.index_create(
@@ -51,8 +51,8 @@ indexes = client.index_list
 puts indexes
 client.index_drop("sessions_by_email")
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="secondary_index.rb"
 # 1. Create the index (automatically backfills existing entities under `sessions`)
 client.index_create("sessions_by_email", "sessions", "user.email")
@@ -79,8 +79,8 @@ indexes = client.index_list
 p indexes
 client.index_drop("sessions_by_email")
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="secondary_index.ts"
 // 1. Create the index (automatically backfills existing entities under `sessions`)
 await client.indexCreate("sessions_by_email", "sessions", "user.email");
@@ -105,8 +105,8 @@ const indexes = await client.indexList();
 console.log(indexes);
 await client.indexDrop("sessions_by_email");
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="secondary_index.rs"
 // 1. Create the index (automatically backfills existing entities under `sessions`)
 client
@@ -150,8 +150,8 @@ let indexes = client.index_list().await?;
 println!("{indexes:?}");
 client.index_drop("sessions_by_email").await?;
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="secondary_index.py"
 # 1. Create the index (automatically backfills existing entities under `sessions`)
 client.index_create(
@@ -182,8 +182,8 @@ indexes = client.index_list()
 print(indexes)
 client.index_drop("sessions_by_email")
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="secondary_index.swift"
 // 1. Create the index (automatically backfills existing entities under `sessions`)
 try await client.indexCreate(
@@ -214,8 +214,8 @@ let indexes = try await client.indexList()
 print(indexes)
 try await client.indexDrop(name: "sessions_by_email")
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="SecondaryIndex.java"
 // 1. Create the index (automatically backfills existing entities under `sessions`)
 client.indexCreate("sessions_by_email", "sessions", "user.email");
@@ -238,8 +238,8 @@ List<Object> indexes = client.indexList();
 System.out.println(indexes);
 client.indexDrop("sessions_by_email");
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="SecondaryIndex.cs"
 // 1. Create the index (automatically backfills existing entities under `sessions`)
 await client.IndexCreateAsync("sessions_by_email", "sessions", "user.email");
@@ -274,8 +274,8 @@ var indexes = await client.IndexListAsync();
 Console.WriteLine(indexes.Count);
 await client.IndexDropAsync("sessions_by_email");
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="secondary_index.php"
 // 1. Create the index (automatically backfills existing entities under `sessions`)
 $client->indexCreate('sessions_by_email', 'sessions', 'user.email');
@@ -298,8 +298,8 @@ $indexes = $client->indexList();
 print_r($indexes);
 $client->indexDrop('sessions_by_email');
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ## Lifecycle, Expiration & Cluster Behavior
 

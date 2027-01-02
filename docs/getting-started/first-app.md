@@ -15,8 +15,8 @@ Start a local Tremula server (see [Quickstart](/getting-started/quickstart/)):
 
 Install the official Tremula SDK for your language:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 Add `tremula` to your `shard.yml` and run `shards install`:
 
 ```yaml title="shard.yml"
@@ -24,22 +24,22 @@ dependencies:
   tremula:
     github: tremula-dev/tremula-crystal
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 Add `tremula` to your `Gemfile` or install the gem directly:
 
 ```bash
 gem install tremula
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 Install `@tremula/client` (Node.js >= 20):
 
 ```bash
 npm install @tremula/client
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 Add `tremula` and `tokio` to your `Cargo.toml`:
 
 ```toml title="Cargo.toml"
@@ -47,15 +47,15 @@ Add `tremula` and `tokio` to your `Cargo.toml`:
 tremula = "0.1"
 tokio = { version = "1", features = ["full"] }
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 Install `tremula` (Python >= 3.10):
 
 ```bash
 pip install tremula
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 Add `tremula-swift` to your `Package.swift` (Swift 6.0+):
 
 ```swift title="Package.swift"
@@ -69,8 +69,8 @@ targets: [
     ),
 ]
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 Add `dev.tremula:tremula-client` to your `pom.xml` (Java 17+):
 
 ```xml title="pom.xml"
@@ -80,29 +80,29 @@ Add `dev.tremula:tremula-client` to your `pom.xml` (Java 17+):
     <version>0.1.0</version>
 </dependency>
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 Add the `Tremula` NuGet package (.NET 8 / 10):
 
 ```bash
 dotnet add package Tremula
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 Install `tremula/tremula` via Composer (PHP >= 8.2):
 
 ```bash
 composer require tremula/tremula
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ## The Complete Session & Cart App
 
 Run the program below to create a session, update nested fields in place, run filter and projection queries, execute an atomic guarded checkout batch, consume live watch events, and inspect the embedded activity stream:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="session_app.cr"
 require "tremula"
 
@@ -183,8 +183,8 @@ ensure
   client.close
 end
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="session_app.rb"
 require "tremula"
 
@@ -260,8 +260,8 @@ Tremula::Client.open(host: "127.0.0.1", port: 7420) do |client|
   client.unsubscribe(sub)
 end
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="session_app.ts"
 import { Client } from "@tremula/client";
 
@@ -348,8 +348,8 @@ try {
   await client.close();
 }
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="src/main.rs"
 use std::time::Duration;
 use tremula::{tremula_map, BatchGuard, Client, Request, SetOptions, Value};
@@ -452,8 +452,8 @@ async fn main() -> tremula::Result<()> {
     Ok(())
 }
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="session_app.py"
 from tremula import Client, Request
 
@@ -526,8 +526,8 @@ with Client("127.0.0.1", 7420) as client:
 
     client.unsubscribe(sub)
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="Sources/SessionApp/main.swift"
 import Tremula
 
@@ -604,8 +604,8 @@ print("Session events: \(entries)")
 
 try await client.unsubscribe(sub)
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="SessionApp.java"
 import dev.tremula.Request;
 import dev.tremula.SetOptions;
@@ -696,8 +696,8 @@ public class SessionApp {
     }
 }
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="Program.cs"
 using Tremula;
 
@@ -783,8 +783,8 @@ Console.WriteLine($"Session events: {entries.Count}");
 
 await client.UnsubscribeAsync(sub);
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="session_app.php"
 <?php
 
@@ -871,8 +871,8 @@ try {
     $client->close();
 }
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 ## What Each Step Demonstrates
 

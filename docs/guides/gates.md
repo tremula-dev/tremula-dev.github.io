@@ -10,9 +10,9 @@ A *gate* is a WebAssembly plugin of yours that is attached to a path pattern suc
 
 One plugin can do both. What is valid, and how to find that out, is entirely up to its code: Tremula has no schema language. Gates run next to the data, so there is no extra round trip, and no client can get around them.
 
-:::caution[Prototype]
+<Caution title="Prototype">
 Gates and [objects with methods](/guides/objects/) are new, and details can still change. They need a server with an object store (`--store`; a local directory is enough for one node) and [storage format 2](#before-you-start).
-:::
+</Caution>
 
 ## Before You Start
 
@@ -128,11 +128,11 @@ cp target/wasm32-wasip2/release/order_gate.wasm .
 
 A gate can't change anything, can't see other objects, and has no files, network, or lasting memory of its own.
 
-:::tip[Things that are easy to miss]
+<Tip title="Things that are easy to miss">
 - **An object can begin with any field.** `set orders.8.note "hi"` creates an order that has only a note. Check required fields unless `before.exists("")`.
 - **Gates aren't asked when something expires or is evicted.** If a field is required, refuse to let it expire: `ttl` and `details` show expiries.
 - **Read only what you need**, so that a small change to a large object stays cheap. If `before.accepted()` is true, the object was valid before, and only `change.paths` have to be checked.
-:::
+</Tip>
 
 ## Attaching It
 
@@ -163,32 +163,32 @@ true
 
 The clients have the same commands:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="attach_gate.cr"
 gate = client.plugin_put(File.read("order_gate.wasm").to_slice)
 client.plugin_attach("orders.*", "order", gate, report: true) # only counts what it would refuse
 client.gate_check("orders")                                   # what it would refuse of what is there already
 client.plugin_attach("orders.*", "order", report: false)      # raises if there is any of that
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="attach_gate.rb"
 gate = client.plugin_put(File.binread("order_gate.wasm"))
 client.plugin_attach("orders.*", "order", gate, report: true) # only counts what it would refuse
 client.gate_check("orders")                                   # what it would refuse of what is there already
 client.plugin_attach("orders.*", "order", report: false)      # raises if there is any of that
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="attach_gate.ts"
 const gate = await client.pluginPut(await readFile("order_gate.wasm"));
 await client.pluginAttach("orders.*", "order", { component: gate, report: true }); // only counts what it would refuse
 await client.gateCheck("orders"); // what it would refuse of what is there already
 await client.pluginAttach("orders.*", "order", { report: false }); // rejects if there is any of that
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="attach_gate.rs"
 let gate = client.plugin_put(std::fs::read("order_gate.wasm")?).await?;
 let report = PluginAttachOptions::new().component(gate).report(true);
@@ -197,16 +197,16 @@ client.gate_check(Some("orders"), None).await?; // what it would refuse of what 
 let enforce = PluginAttachOptions::new().report(false);
 client.plugin_attach("orders.*", "order", enforce).await?; // an error if there is any of that
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="attach_gate.py"
 gate = client.plugin_put(Path("order_gate.wasm").read_bytes())
 client.plugin_attach("orders.*", "order", gate, report=True)  # only counts what it would refuse
 client.gate_check("orders")  # what it would refuse of what is there already
 client.plugin_attach("orders.*", "order", report=False)  # raises if there is any of that
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="attach_gate.swift"
 let gate = try await client.pluginPut(Data(contentsOf: gateURL))
 // Only counts what it would refuse
@@ -216,8 +216,8 @@ print(try await client.gateCheck("orders"))
 // An error if there is any of that
 try await client.pluginAttach(pattern: "orders.*", name: "order", report: false)
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="AttachGate.java"
 String gate = client.pluginPut(Files.readAllBytes(Path.of("order_gate.wasm")));
 // Only counts what it would refuse
@@ -227,24 +227,24 @@ client.gateCheck("orders");
 // Throws if there is any of that
 client.pluginAttach("orders.*", "order", PluginOptions.builder().report(false).build());
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="AttachGate.cs"
 var gate = await client.PluginPutAsync(File.ReadAllBytes("order_gate.wasm"));
 await client.PluginAttachAsync("orders.*", "order", gate, report: true); // only counts what it would refuse
 await client.GateCheckAsync("orders"); // what it would refuse of what is there already
 await client.PluginAttachAsync("orders.*", "order", report: false); // throws if there is any of that
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="attach_gate.php"
 $gate = $client->pluginPut(file_get_contents('order_gate.wasm'));
 $client->pluginAttach('orders.*', 'order', $gate, report: true); // only counts what it would refuse
 $client->gateCheck('orders'); // what it would refuse of what is there already
 $client->pluginAttach('orders.*', 'order', report: false); // throws if there is any of that
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 These need a token with `a` on `*`, or a server without tokens. Whoever has such a token can run code in your cluster, within the limits of a plugin.
 
@@ -272,71 +272,71 @@ To allow changes only through [methods](/guides/objects/), attach the built-in g
 
 `authorize` is only asked about requests with an **identity**: on whose behalf your application sends them. A request without one is from the application itself, which may do whatever its token allows.
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="identity.cr"
 ann = client.with_identity("ann")
 ann.get("orders.1.total") # raises Tremula::ClientError with the code DENIED if it isn't her order
 client.get("orders.1.total") # the application itself: gates don't restrict it
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="identity.rb"
 ann = client.with_identity("ann")
 ann.get("orders.1.total") # raises Tremula::ClientError with the code DENIED if it isn't her order
 client.get("orders.1.total") # the application itself: gates don't restrict it
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="identity.ts"
 const ann = client.withIdentity("ann");
 await ann.get("orders.1.total"); // rejects with a ClientError with the code DENIED if it isn't her order
 await client.get("orders.1.total"); // the application itself: gates don't restrict it
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="identity.rs"
 let ann = client.with_identity("ann")?;
 ann.get("orders.1.total").await?; // an error with the code DENIED if it isn't her order
 client.get("orders.1.total").await?; // the application itself: gates don't restrict it
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="identity.py"
 ann = client.with_identity("ann")
 ann.get("orders.1.total")  # raises ClientError with the code DENIED if it isn't her order
 client.get("orders.1.total")  # the application itself: gates don't restrict it
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="identity.swift"
 let ann = try client.withIdentity("ann")
 try await ann.get("orders.1.total") // an error with the code DENIED if it isn't her order
 try await client.get("orders.1.total") // the application itself: gates don't restrict it
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="Identity.java"
 IdentifiedClient ann = client.withIdentity("ann");
 ann.get("orders.1.total"); // throws TremulaClientException with the code DENIED if it isn't her order
 client.get("orders.1.total"); // the application itself: gates don't restrict it
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="Identity.cs"
 var ann = client.WithIdentity("ann");
 await ann.GetAsync("orders.1.total"); // throws TremulaClientException with the code DENIED if it isn't her order
 await client.GetAsync("orders.1.total"); // the application itself: gates don't restrict it
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="identity.php"
 $ann = $client->withIdentity('ann');
 $ann->get('orders.1.total'); // throws a ClientException with the code DENIED if it isn't her order
 $client->get('orders.1.total'); // the application itself: gates don't restrict it
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 - **An identity can be any value** except null, up to 8 KiB: a user id, a list of roles, or the claims of a session. Tremula doesn't look at it. Only your gates and methods know what it means.
 - **`with_identity` with null is an error.** Otherwise, an application that doesn't know who somebody is would let them do everything.
@@ -344,9 +344,9 @@ $client->get('orders.1.total'); // the application itself: gates don't restrict 
 - **`check-change` applies to everybody**, with or without an identity, because data has to be valid for everybody.
 - Batches, pipelines, and [subscriptions](/guides/subscriptions/) have the identity of the client that they were made with. A `watch` leaves out what the user may not see, and `stream.follow` and `live_query` end with the reason `refused`.
 
-:::caution
+<Caution>
 Tremula believes what the application says. Whoever has its token can use any identity or none, so users must not be able to connect to Tremula directly.
-:::
+</Caution>
 
 ### Reads above objects
 

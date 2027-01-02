@@ -19,9 +19,9 @@ true
 ERROR: REFUSED sold-out: only 1 left
 ```
 
-:::caution[Prototype]
+<Caution title="Prototype">
 Objects with methods and [gates](/guides/gates/) are new, and details can still change. They need `--store` and [storage format 2](/guides/gates/#before-you-start).
-:::
+</Caution>
 
 ## When to Use Methods
 
@@ -44,55 +44,55 @@ If you only want to validate what clients write themselves, use a [gate](/guides
 
 The path is that of the object, followed by the name of the method:
 
-:::tabs{sync=lang}
-:::tab[Crystal]
+<Tabs sync="lang">
+<Tab title="Crystal">
 ```crystal title="reserve.cr"
 hold = client.call_method("sales.shoes.reserve", {"quantity" => 2})
 ```
-:::
-:::tab[Ruby]
+</Tab>
+<Tab title="Ruby">
 ```ruby title="reserve.rb"
 hold = client.call_method("sales.shoes.reserve", { "quantity" => 2 })
 ```
-:::
-:::tab[TypeScript]
+</Tab>
+<Tab title="TypeScript">
 ```ts title="reserve.ts"
 const hold = await client.callMethod("sales.shoes.reserve", { quantity: 2 });
 ```
-:::
-:::tab[Rust]
+</Tab>
+<Tab title="Rust">
 ```rust title="reserve.rs"
 let hold = client
     .call_method("sales.shoes.reserve", Some(tremula_map! { "quantity" => 2 }), None)
     .await?;
 ```
-:::
-:::tab[Python]
+</Tab>
+<Tab title="Python">
 ```python title="reserve.py"
 hold = client.call_method("sales.shoes.reserve", {"quantity": 2})
 ```
-:::
-:::tab[Swift]
+</Tab>
+<Tab title="Swift">
 ```swift title="reserve.swift"
 let hold = try await client.callMethod("sales.shoes.reserve", arguments: ["quantity": 2])
 ```
-:::
-:::tab[Java]
+</Tab>
+<Tab title="Java">
 ```java title="Reserve.java"
 Object hold = client.callMethod("sales.shoes.reserve", Map.of("quantity", 2));
 ```
-:::
-:::tab[C#]
+</Tab>
+<Tab title="C#">
 ```csharp title="Reserve.cs"
 var hold = await client.CallMethodAsync("sales.shoes.reserve", new Dictionary<string, object?> { ["quantity"] = 2 });
 ```
-:::
-:::tab[PHP]
+</Tab>
+<Tab title="PHP">
 ```php title="reserve.php"
 $hold = $client->callMethod('sales.shoes.reserve', ['quantity' => 2]);
 ```
-:::
-:::
+</Tab>
+</Tabs>
 
 - If the method returns an error, you get `REFUSED` with its code and message, and nothing has changed.
 - Calls are `durable` by default. With a `write_id`, a repeated call returns the first answer without running again.
@@ -146,9 +146,9 @@ If a class exports `expiry`, it is called for everything in its objects that exp
 
 Each change of an object first deals with what has expired in it, so no write or call ever sees outdated stock. A plain read can find a hold gone up to about 100 ms before its stock is back. If the object as a whole expires, the class isn't called.
 
-:::caution
+<Caution>
 If you detach the class, holds still expire, but nobody puts their stock back. Let them run out first.
-:::
+</Caution>
 
 ## Replacing a Class
 
