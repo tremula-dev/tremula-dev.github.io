@@ -1,0 +1,15 @@
+# The website documents the client and runs its examples with the server.
+# shard.lock says which versions; a workflow updates it every day.
+name: tremula-website
+version: 0.1.0
+
+crystal: '>= 1.22.0'
+
+dependencies:
+  tremula:
+    github: tremula-dev/tremula-crystal
+  tremula-server:
+    github: tremula-dev/tremula
+  doctopus:
+    github: Qard/doctopus
+    branch: main
