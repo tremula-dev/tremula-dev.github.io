@@ -1,0 +1,3 @@
+# `p` writes a paragraph within components.
+Lint/DebugCalls:
+  MethodNames: [p!, pp, pp!]

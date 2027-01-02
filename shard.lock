@@ -1,0 +1,138 @@
+version: 2.0
+shards:
+  awsm-asm:
+    git: https://github.com/awsm-cr/awsm-asm.git
+    version: 0.1.0
+
+  awsm-ast:
+    git: https://github.com/awsm-cr/awsm-ast.git
+    version: 0.1.0
+
+  awsm-component-ast:
+    git: https://github.com/awsm-cr/awsm-component-ast.git
+    version: 0.1.1
+
+  awsm-component-runtime:
+    git: https://github.com/awsm-cr/awsm-component-runtime.git
+    version: 0.1.3
+
+  awsm-component-validator:
+    git: https://github.com/awsm-cr/awsm-component-validator.git
+    version: 0.1.0
+
+  awsm-component-wasm:
+    git: https://github.com/awsm-cr/awsm-component-wasm.git
+    version: 0.1.0
+
+  awsm-jit:
+    git: https://github.com/awsm-cr/awsm-jit.git
+    version: 0.1.1
+
+  awsm-runtime:
+    git: https://github.com/awsm-cr/awsm-runtime.git
+    version: 0.1.3
+
+  awsm-validator:
+    git: https://github.com/awsm-cr/awsm-validator.git
+    version: 0.1.0
+
+  awsm-wasi:
+    git: https://github.com/awsm-cr/awsm-wasi.git
+    version: 0.1.0
+
+  awsm-wasm:
+    git: https://github.com/awsm-cr/awsm-wasm.git
+    version: 0.1.0
+
+  awsm-wat:
+    git: https://github.com/awsm-cr/awsm-wat.git
+    version: 0.1.1
+
+  bloom-filter:
+    git: https://github.com/algo-cr/bloom-filter.git
+    version: 1.1.0
+
+  concurrent-tls:
+    git: https://github.com/qard/concurrent-tls.git
+    version: 1.0.0
+
+  crystable:
+    git: https://github.com/qard/crystable.git
+    version: 1.0.0
+
+  divvy:
+    git: https://github.com/qard/divvy.git
+    version: 0.1.0+git.commit.8c92abcccc5a56d594d14a891a7a1307d6a09602
+
+  doctopus:
+    git: https://github.com/qard/doctopus.git
+    version: 0.1.0+git.commit.3e7abb1b1b128baea8064832a5af532b97af9964
+
+  hdr-histogram:
+    git: https://github.com/algo-cr/hdr-histogram.git
+    version: 1.0.0
+
+  hyperloglog:
+    git: https://github.com/algo-cr/hyperloglog.git
+    version: 1.1.0
+
+  logit:
+    git: https://github.com/watzon/logit.git
+    version: 0.1.0+git.commit.27171b01f1b5d3e1c203327eaec7b82b9fbe3ab2
+
+  markd:
+    git: https://github.com/icyleaf/markd.git
+    version: 0.6.0+git.commit.e7534bde2aa3a0e27c931410aa3e14109f99c996
+
+  object-store:
+    git: https://github.com/object-store-cr/object-store.git
+    version: 1.0.0
+
+  object-store-azure:
+    git: https://github.com/object-store-cr/object-store-azure.git
+    version: 1.0.0
+
+  object-store-gcs:
+    git: https://github.com/object-store-cr/object-store-gcs.git
+    version: 1.0.0
+
+  object-store-s3:
+    git: https://github.com/object-store-cr/object-store-s3.git
+    version: 1.0.0
+
+  pathological:
+    git: https://github.com/qard/pathological.git
+    version: 1.0.0
+
+  slab-allocator:
+    git: https://github.com/qard/slab-allocator.git
+    version: 1.0.1
+
+  sorted-set:
+    git: https://github.com/algo-cr/sorted-set.git
+    version: 1.0.0
+
+  tree-sitter:
+    git: https://github.com/qard/tree-sitter.cr.git
+    version: 0.1.0+git.commit.253a004d9e7c035d33003a594103e076021b45e8
+
+  tremula:
+    git: https://github.com/tremula-dev/tremula-crystal.git
+    version: 0.1.0+git.commit.f8a176a41c967109b2cefe27dc611200f3e16a8e
+
+  tremula-server:
+    git: https://github.com/tremula-dev/tremula.git
+    version: 0.1.0+git.commit.64af527225270fbbd8f8a911af2c8f531b785a6b
+
+  vfs:
+    git: https://github.com/virtual-io-cr/vfs.git
+    version: 1.1.1
+
+  vsock:
+    git: https://github.com/virtual-io-cr/vsock.git
+    version: 1.1.1
+
+  xxhash:
+    git: https://github.com/algo-cr/xxhash.git
+    version: 1.0.0
+

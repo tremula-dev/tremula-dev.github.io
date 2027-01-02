@@ -1,4 +1,7 @@
-node_modules/
-dist/
-.astro/
+/dist/
+/lib/
+/bin/
+/.doctopus/
+/shard.override.yml
 .DS_Store
+*.dwarf
