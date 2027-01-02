@@ -66,7 +66,7 @@ shards:
 
   doctopus:
     git: https://github.com/qard/doctopus.git
-    version: 0.1.0+git.commit.87a3e132f456824d163ff1db9898ac27db05bd51
+    version: 0.1.0+git.commit.5044d58b0b0880ddcd275eb9ad96f158fb7a52fd
 
   hdr-histogram:
     git: https://github.com/algo-cr/hdr-histogram.git
