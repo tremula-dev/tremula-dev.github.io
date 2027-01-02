@@ -13,127 +13,24 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-permissions:
-  contents: read
-
 jobs:
-  versions:
-    name: Versions
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      build: ${{ steps.update.outputs.build }}
-      changed: ${{ steps.update.outputs.changed }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: crystal-lang/install-crystal@v1
-      - id: update
-        name: Look for new versions
-        run: |
-          if [ "$GITHUB_EVENT_NAME" = pull_request ] || [ "$GITHUB_EVENT_NAME" = push ]; then
-            echo "build=true" >> "$GITHUB_OUTPUT"
-          else
-            shards update --skip-postinstall
-            if git diff --quiet shard.lock; then changed=false; else changed=true; fi
-            git diff shard.lock
-            echo "changed=$changed" >> "$GITHUB_OUTPUT"
-            if [ $changed = true ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-              echo "build=true" >> "$GITHUB_OUTPUT"
-            fi
-          fi
-      - uses: actions/upload-artifact@v7
-        with:
-          name: versions
-          path: shard.lock
-
-  build:
-    name: Build
-    needs: versions
-    if: needs.versions.outputs.build == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          name: versions
-      - uses: crystal-lang/install-crystal@v1
-      - uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cache/tree-sitter.cr
-            .doctopus
-          key: site-${{ runner.os }}-${{ hashFiles('shard.lock') }}
-          restore-keys: site-${{ runner.os }}-
-      - run: shards install --frozen
-      # Fails if there are broken links.
-      - name: Build the site
-        run: crystal run site.cr -- build
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-
-  examples:
-    name: Examples
-    needs: versions
-    if: needs.versions.outputs.build == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          name: versions
-      - uses: crystal-lang/install-crystal@v1
-      - uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cache/tree-sitter.cr
-            .doctopus
-          key: examples-${{ runner.os }}-${{ hashFiles('shard.lock') }}-${{ hashFiles('docs/**', 'examples/**') }}
-          restore-keys: |
-            examples-${{ runner.os }}-${{ hashFiles('shard.lock') }}-
-            examples-${{ runner.os }}-
-      - id: server
-        uses: actions/cache@v6
-        with:
-          path: bin/tremula
-          key: server-${{ runner.os }}-${{ hashFiles('shard.lock') }}
-      - run: shards install --frozen
-      - name: Build the server
-        if: steps.server.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p bin
-          crystal build --release --no-debug -Dexecution_context lib/tremula-server/src/cli.cr -o bin/tremula
-      - name: Run the examples in the guides
-        run: crystal run site.cr -- check
-
-  deploy:
-    name: Deploy
-    needs: [versions, build, examples]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  site:
+    uses: Qard/doctopus/.github/workflows/site.yml@main
     permissions:
       contents: write # to commit new versions
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
-      - if: needs.versions.outputs.changed == 'true'
-        uses: actions/checkout@v7
-      - if: needs.versions.outputs.changed == 'true'
-        uses: actions/download-artifact@v8
-        with:
-          name: versions
-      - name: Remember the versions
-        if: needs.versions.outputs.changed == 'true'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update shards" shard.lock
-          git push
+    with:
+      cache: ~/.cache/tremula
+      setup: |
+        if [ "$GITHUB_JOB" = check ]; then
+          # The server that the examples need. It is kept until the shards change.
+          server="$HOME/.cache/tremula/$(sha256sum shard.lock | cut -d ' ' -f 1)"
+          if [ ! -x "$server" ]; then
+            rm -rf ~/.cache/tremula
+            mkdir -p ~/.cache/tremula
+            crystal build --release --no-debug -Dexecution_context lib/tremula-server/src/cli.cr -o "$server"
+          fi
+          mkdir -p bin
+          cp "$server" bin/tremula
+        fi
