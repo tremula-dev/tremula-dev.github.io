@@ -115,7 +115,7 @@ class HomeLayout < Doctopus::Layouts::Plain
           li "SQL joins, or transactions over several shards"
           li "Full-text search, or analytics over billions of old rows"
           li do
-            text "Systems that need a proven database. Tremula is a prerelease and has not been in production yet, "
+            text "Systems that cannot build on a prerelease yet, "
             a "see its status", href: link_to("/getting-started/introduction/#project-status--client-sdks")
           end
         end
