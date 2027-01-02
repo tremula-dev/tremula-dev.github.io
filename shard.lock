@@ -62,11 +62,11 @@ shards:
 
   divvy:
     git: https://github.com/qard/divvy.git
-    version: 0.1.0+git.commit.8c92abcccc5a56d594d14a891a7a1307d6a09602
+    version: 0.1.0+git.commit.62aba0e3cf30875a93c4d4a9bcc2d356df4b43a6
 
   doctopus:
     git: https://github.com/qard/doctopus.git
-    version: 0.1.0+git.commit.5044d58b0b0880ddcd275eb9ad96f158fb7a52fd
+    version: 0.1.0+git.commit.15b1cc7f2ed25bfca13333fcc5bcd79c3fd5df4d
 
   hdr-histogram:
     git: https://github.com/algo-cr/hdr-histogram.git
@@ -114,7 +114,7 @@ shards:
 
   tree-sitter:
     git: https://github.com/qard/tree-sitter.cr.git
-    version: 0.1.0+git.commit.253a004d9e7c035d33003a594103e076021b45e8
+    version: 0.1.0+git.commit.93772b66ecc04dbd521d47c63252bedf75cbea10
 
   tremula:
     git: https://github.com/tremula-dev/tremula-crystal.git
